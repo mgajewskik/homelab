@@ -1731,4 +1731,4 @@ nix shell nixpkgs#devenv -c devenv init
 | `/boot/limine/limine.conf` | boot menu, rewritten on switch |
 | `/var/lib`, `/home`, `/etc/shadow` | state the flake does not manage |
 
-Grounded in `~/homelab/nixos` (nixpkgs nixos-26.05 at 6f06d204, nixos-hardware 04c6b94f, disko de570873), Nix 2.34 on the x1, and the chezmoi dotfiles as of 2026-10-30. Language examples were checked with the Nix evaluator. Snippets marked "not built" were only parsed. Commands that read live system state were not run on the x1. Check them there before you rely on their exact output.
+Grounded in the flake, then at `~/.local/share/chezmoi/nixos` (nixpkgs nixos-26.05 at 6f06d204, nixos-hardware 04c6b94f, disko de570873), Nix 2.34 on the x1, and the chezmoi dotfiles as of 2026-10-30. Language examples were checked with the Nix evaluator. Snippets marked "not built" were only parsed. Commands that read live system state were not run on the x1. Check them there before you rely on their exact output.

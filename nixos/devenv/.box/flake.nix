@@ -67,9 +67,9 @@
 #   nix run path:.box#destroy    delete it: its home goes (dotfiles, Claude login); the project and .devenv stay
 # path: makes nix copy only this folder to the world-readable store, not the whole repository, and with it every file
 # in this folder, ignored or not. That is why the secrets my commands write go next to this folder, never into it:
-# env values to ../.box.env, AWS credentials to ../.aws/credentials. My tools and dotfiles come from my dotfiles repo on
-# GitHub, so a change there reaches the container once pushed: for the tools, `nix flake update tools` here, then
-# update; for the dotfiles, `chezmoi update` inside.
+# env values to ../.box.env, AWS credentials to ../.aws/credentials. My tools come from my homelab repo and my dotfiles
+# from my dotfiles repo on GitHub, so a change in either reaches the container once pushed: for the tools,
+# `nix flake update tools` here, then update; for the dotfiles, `chezmoi update` inside.
 {
   inputs = {
     # my NixOS flake: its tools package, and the nixos-26.05 x1 runs (its tack-pinned nixpkgs output), so the container
