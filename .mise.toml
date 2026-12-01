@@ -1,0 +1,14 @@
+[settings]
+task.run_auto_install = false
+
+[env]
+_.file = { path = ".env", redact = true }
+
+[tools]
+pre-commit = "4.6.2"
+terraform = "1.15.5"
+trivy = "0.74.0"
+
+[tasks.checks]
+description = "Required credential-free static checks"
+run = "scripts/checks.sh"
