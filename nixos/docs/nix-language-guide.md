@@ -218,7 +218,7 @@ On the x1, `<nixpkgs>` is the nixpkgs your running system was built from: NixOS 
 To explore your real configuration, load the flake:
 
 ```
-nix-repl> :lf /home/mgajewskik/.local/share/chezmoi/nixos
+nix-repl> :lf /home/mgajewskik/homelab/nixos
 Added 18 variables.
 _type, apps, checks, devShells, formatter, inputs, lastModified, lastModifiedDate, legacyPackages, modules, narHash, nixosConfigurations, nixosModules, outPath, outputs, overlays, packages, sourceInfo
 nix-repl> builtins.attrNames modules.nixos
@@ -1209,7 +1209,7 @@ These came from copies of your flake, each broken in one place on purpose, evalu
 **Evaluate one value instead of the whole system.** This is the fastest way to test a change. It needs no sudo and builds nothing.
 
 ```sh
-F=~/.local/share/chezmoi/nixos
+F=~/homelab/nixos
 nix eval $F#nixosConfigurations.x1.config.networking.hostName
 # "x1"
 nix eval $F#nixosConfigurations.x1.config.networking.firewall.extraInputRules
@@ -1232,7 +1232,7 @@ nix eval $F#nixosConfigurations.x1.options.services.tlp.settings.definitionsWith
 
 **See the full chain.** Add `--show-trace` to any `nix eval`, `nixos-rebuild` or `nh` command. The trace is long. Read it from the bottom, and look for the first frame that names one of your files.
 
-**Explore in the REPL.** `:lf` your flake (see the playground), then walk the value with tab completion. `nixos-rebuild repl --flake ~/.local/share/chezmoi/nixos#x1` opens a REPL with `config`, `options`, `pkgs` and `lib` already in scope (handbook chapter 09).
+**Explore in the REPL.** `:lf` your flake (see the playground), then walk the value with tab completion. `nixos-rebuild repl --flake ~/homelab/nixos#x1` opens a REPL with `config`, `options`, `pkgs` and `lib` already in scope (handbook chapter 09).
 
 **Check types.** Many errors are "I thought this was a set, but it is a function". Ask Nix:
 
@@ -1278,7 +1278,7 @@ Evaluating the package list then printed `trace: apps.nix: system is x86_64-linu
 1. **Is it in the config?** Evaluate the list, mapped to package names:
 
    ```sh
-   nix eval ~/.local/share/chezmoi/nixos#nixosConfigurations.x1.config.environment.systemPackages \
+   nix eval ~/homelab/nixos#nixosConfigurations.x1.config.environment.systemPackages \
      --apply 'ps: builtins.elem "obsidian" (map (p: p.pname or p.name) ps)'
    # true
    ```
@@ -1460,7 +1460,7 @@ From the Nix 2.34 manual, "Operators". When unsure, add parentheses.
 
 ```
 nix repl                          start (from ~, for the path examples)
-:lf /home/mgajewskik/.local/share/chezmoi/nixos   load your flake
+:lf /home/mgajewskik/homelab/nixos   load your flake
 lib = import <nixpkgs/lib>        load lib
 pkgs = import <nixpkgs> { }       load packages
 :t expr      type                 :p expr     print fully
@@ -1475,11 +1475,11 @@ nix eval --file f.nix [attr]                     # value of a file
 nix eval --raw / --json ...                      # string as is / JSON
 nix eval --expr '1 + 2'                          # an inline expression
 nix-instantiate --parse f.nix                    # syntax check only
-nix eval ~/.local/share/chezmoi/nixos#nixosConfigurations.x1.config.<option>
+nix eval ~/homelab/nixos#nixosConfigurations.x1.config.<option>
 nix eval ...<option> --apply 'map (p: p.name)'   # post-process the result
 nix eval ...options.<option>.definitionsWithLocations --apply 'map (d: d.file)'
 <any nix / nixos-rebuild / nh command> --show-trace
-nixos-rebuild repl --flake ~/.local/share/chezmoi/nixos#x1
+nixos-rebuild repl --flake ~/homelab/nixos#x1
 nix run nixpkgs#nixfmt -- f.nix                  # format like the rest of the repo
 ```
 

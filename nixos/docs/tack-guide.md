@@ -1,11 +1,11 @@
 # Managing the x1 flake's inputs with tack
 
-*tack 2.0.0 · flake at `~/.local/share/chezmoi/nixos` · upstream docs: <https://docs.manic.systems/tack>*
+*tack 2.0.0 · flake at `~/homelab/nixos` · upstream docs: <https://docs.manic.systems/tack>*
 
 The x1 flake no longer declares `inputs` or keeps them in `flake.lock`. [tack](https://github.com/manic-systems/tack) pins them instead: you declare the inputs in a TOML file, `tack update` locks them, and `flake.nix` reads the lock through a small Nix resolver that tack writes. Building and switching work exactly as before.
 
-- **Check for updates:** `cd ~/.local/share/chezmoi/nixos && tack look`
-- **Update everything:** `tack update`, then `nh os switch` (or `sudo nixos-rebuild switch --flake ~/.local/share/chezmoi/nixos#x1`)
+- **Check for updates:** `cd ~/homelab/nixos && tack look`
+- **Update everything:** `tack update`, then `nh os switch` (or `sudo nixos-rebuild switch --flake ~/homelab/nixos#x1`)
 - **Undo the last tack change:** `tack undo`
 
 ## What tack changes
@@ -84,7 +84,7 @@ A pin's `follows` points one of that input's own inputs at one of your pins, lik
 
 ## Day to day
 
-Run tack from `~/.local/share/chezmoi/nixos` or a folder below it. tack looks for the nearest `.tack` folder above the current directory, so it can't find this project from the chezmoi repo root. Setting `TACK_DIR=~/.local/share/chezmoi/nixos/.tack` works from anywhere.
+Run tack from `~/homelab/nixos` or a folder below it. tack looks for the nearest `.tack` folder above the current directory, so it can't find this project from the homelab repo root. Setting `TACK_DIR=~/homelab/nixos/.tack` works from anywhere.
 
 ### Give tack a GitHub token
 
@@ -118,8 +118,8 @@ $ tack update                          # every pin that isn't frozen
 $ tack update nixpkgs                  # just one (frozen or not)
 $ tack update --exclude nixpkgs-unstable
 $ git diff .tack/pins.lock.json        # the new revisions
-$ nh os switch                         # or: sudo nixos-rebuild switch --flake ~/.local/share/chezmoi/nixos#x1
-$ git -C ~/.local/share/chezmoi commit -m "chore(nixos): update inputs" -- nixos/.tack
+$ nh os switch                         # or: sudo nixos-rebuild switch --flake ~/homelab/nixos#x1
+$ git -C ~/homelab commit -m "chore(nixos): update inputs" -- nixos/.tack
 ```
 
 As before, the update only changes files. Nothing on the system changes until you switch.

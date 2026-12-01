@@ -12,7 +12,7 @@
 #   host, as an untrusted user of the daemon.
 #
 # WHAT I GET INSIDE, as in my devcontainers
-#   - my tools: the package x1 installs from nixos-unstable (nixos/modules/tools.nix in my dotfiles: chezmoi, mise,
+#   - my tools: the package x1 installs from nixos-unstable (nixos/modules/tools.nix in my homelab repo: chezmoi, mise,
 #     neovim, herdr, claude, pi, agent-browser, gh, devenv, ...), plus jq from nixos-26.05, part of the system, so
 #     nothing downloads per container
 #   - my dotfiles: the first entry runs chezmoi init --apply from my dotfiles repo, as crib does
@@ -74,7 +74,7 @@
   inputs = {
     # my NixOS flake: its tools package, and the nixos-26.05 x1 runs (its tack-pinned nixpkgs output), so the container
     # shares x1's store paths
-    tools.url = "github:mgajewskik/dotfiles?dir=nixos";
+    tools.url = "github:mgajewskik/homelab?dir=nixos";
   };
 
   outputs =

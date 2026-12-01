@@ -79,19 +79,19 @@ To see what runs:
 ```sh
 which -a claude                     # every claude on PATH, in order
 readlink -f "$(command -v claude)"  # the store path, with its version
-nix eval --json ~/.local/share/chezmoi/nixos#packages.x86_64-linux.tools \
+nix eval --json ~/homelab/nixos#packages.x86_64-linux.tools \
   --apply 't: map (p: p.name) t.paths'   # every tool in the package, with its version
 ```
 
-`tools.nix` mirrors the `[tools]` of `dot_config/mise/config.toml.tmpl`, plus mise itself and devenv, except jq,
+`tools.nix` mirrors the `[tools]` of `dot_config/mise/config.toml.tmpl` in my dotfiles, plus mise itself and devenv, except jq,
 which comes from the stable list (a box gets it from nixos-26.05 in its own flake). chezmoi and mise from Nix don't
 update themselves (`chezmoi upgrade`, `mise self-update`): they move with the flake like every other tool. crib is
 not in nixpkgs, so [`../modules/pkgs/crib.nix`](../modules/pkgs/crib.nix) installs its release binary on x1 only; containers skip
 it, as the mise config does. When I add a tool to one list, I add it to the other. crib's version is pinned in `crib.nix`:
 for a new release, change `version`, set `hash = "";`, rebuild, and copy the hash from the error.
 
-**Updating.** `cd ~/.local/share/chezmoi/nixos && tack update nixpkgs-unstable` bumps only the unstable tools,
-then `nh os switch` (or `sudo nixos-rebuild switch --flake ~/.local/share/chezmoi/nixos#x1`). nixos-unstable trails
+**Updating.** `cd ~/homelab/nixos && tack update nixpkgs-unstable` bumps only the unstable tools,
+then `nh os switch` (or `sudo nixos-rebuild switch --flake ~/homelab/nixos#x1`). nixos-unstable trails
 upstream releases; for a release from this morning, a project's `mise.toml` still works.
 
 ### mise on NixOS
@@ -151,8 +151,8 @@ on x1 and in the boxes.
    nh os switch
    ```
 
-2. **Push my dotfiles.** A box fetches two things from GitHub `main`: my tools (the `tools` output of `nixos/`) and
-   my dotfiles, whose `.chezmoi.toml.tmpl` recognises an nspawn container (`/run/systemd/container`). Without that,
+2. **Push homelab and my dotfiles.** A box fetches two things from GitHub `main`: my tools (the `tools` output of
+   homelab's `nixos/`) and my dotfiles, whose `.chezmoi.toml.tmpl` recognises an nspawn container (`/run/systemd/container`). Without that,
    chezmoi inside takes it for a desktop (`container = false`) and applies the desktop setup.
 
 ## Set up a project
@@ -160,8 +160,8 @@ on x1 and in the boxes.
 1. Copy the example into the project, for instance `~/code/myproj`, and add its ignores:
 
    ```sh
-   cp -r ~/.local/share/chezmoi/nixos/devenv/{.box,devenv.nix,devenv.yaml} ~/code/myproj/
-   cat ~/.local/share/chezmoi/nixos/devenv/.gitignore >> ~/code/myproj/.gitignore
+   cp -r ~/homelab/nixos/devenv/{.box,devenv.nix,devenv.yaml} ~/code/myproj/
+   cat ~/homelab/nixos/devenv/.gitignore >> ~/code/myproj/.gitignore
    ```
 
 2. Edit the top of `.box/flake.nix`:
@@ -266,7 +266,7 @@ Then, on the host, `nix run path:.box#aws` assumes the role and writes its tempo
 file, so when they expire I run `#aws` again and the next `aws` command picks up the new ones; a long-running SDK
 client keeps the old ones until it restarts. The region comes through `env` (`AWS_REGION = "AWS_REGION";`). Any
 role my profile may assume works; the `devcontainer` role from
-[`../../.devcontainer/devcontainer-role.cfn.yaml`](../../.devcontainer/devcontainer-role.cfn.yaml) keeps its
+[`.devcontainer/devcontainer-role.cfn.yaml`](https://github.com/mgajewskik/dotfiles/blob/main/.devcontainer/devcontainer-role.cfn.yaml) in my dotfiles keeps its
 guardrails. The agent never sees my profile's own keys.
 
 **Run my own setup on every start.** A bash script at `.box/setup.sh` (no executable bit needed) runs on every container
@@ -406,6 +406,6 @@ On a box created from `main`, in order:
 - **Nix tools on x1:** the dotfiles no longer install global tools with mise on NixOS, so removing `tools` from the
   feature list in `modules/hosts/x1/configuration.nix` leaves x1 without them, and without crib, which the same
   module installs. Going back to mise means
-  dropping the `.nixos` checks in `dot_config/mise/config.toml.tmpl`, `.chezmoiignore`,
+  dropping the `.nixos` checks in my dotfiles' `dot_config/mise/config.toml.tmpl`, `.chezmoiignore`,
   `.chezmoiexternals/mise.toml.tmpl`, `.chezmoitemplates/tool-exec` and the install-packages and claude-plugins
   scripts, then `chezmoi apply`, and putting `neovim` back on the stable list.

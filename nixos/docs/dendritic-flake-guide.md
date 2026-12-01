@@ -135,12 +135,12 @@ When you run `nixos-rebuild switch`, Nix reads `flake.nix`, flake-parts evaluate
   modules/pkgs/helium.nix  --perSystem-->  packages.x86_64-linux.helium  <--self.packages--  modules/apps.nix
   modules/tools.nix        --perSystem-->  packages.x86_64-linux.tools   <--self.packages--  modules/tools.nix (NixOS part)
                                                      ^
-                                                     +-- devenv/.box/flake.nix  (input "tools", github:mgajewskik/dotfiles?dir=nixos)
+                                                     +-- devenv/.box/flake.nix  (input "tools", github:mgajewskik/homelab?dir=nixos)
 ```
 
 ## What happens when you rebuild
 
-`nh os switch` (or `sudo nixos-rebuild switch --flake ~/.local/share/chezmoi/nixos`) runs these steps:
+`nh os switch` (or `sudo nixos-rebuild switch --flake ~/homelab/nixos`) runs these steps:
 
 1. Nix copies the flake's git-tracked files to the store. The flake declares no inputs; `import ./.tack` fetches the inputs pinned in `.tack/pins.lock.json` (see [tack-guide.md](tack-guide.md)).
 2. It calls `outputs`, which is `inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules)`, with `inputs` built from those pins.
@@ -309,7 +309,7 @@ There are two function layers, and each one has its own arguments. The outer one
 ```
 
 - `perSystem` runs once per entry in `systems`, which here is only `x86_64-linux`. `pkgs` is nixpkgs for that system.
-- `packages.crib` becomes the flake output `packages.x86_64-linux.crib`, so `nix build ~/.local/share/chezmoi/nixos#crib` builds it on its own.
+- `packages.crib` becomes the flake output `packages.x86_64-linux.crib`, so `nix build ~/homelab/nixos#crib` builds it on its own.
 - The function inside `callPackage ( ... )` is the same package recipe that used to live in `pkgs/crib.nix`. `callPackage` fills in `stdenvNoCC` and `fetchurl` from `pkgs` by name.
 - A NixOS module installs it with `self.packages.${pkgs.stdenv.hostPlatform.system}.crib`. `apps.nix` and `tools.nix` bind that set to a local name, `packages`, and write `packages.crib`.
 
@@ -322,7 +322,7 @@ Every recipe ends with a check. When a recipe creates a file, it includes `git a
 ### Try a change without switching
 
 ```sh
-cd ~/.local/share/chezmoi
+cd ~/homelab
 git add -A nixos                                      # the flake only sees git-tracked files
 nix eval ./nixos#nixosConfigurations.x1.config.services.tlp.settings   # read one value
 nixos-rebuild build --flake ./nixos#x1                # build, no sudo, leaves ./result
@@ -333,7 +333,7 @@ nix store diff-closures /run/current-system ./result  # which package versions w
 
 ### Change a setting
 
-1. Find the file. Options are grouped by topic, so tlp is in `modules/laptop.nix` and the firewall is in `modules/networking.nix`. If you do not know where an option is set, search for it with `rg 'services.tlp' ~/.local/share/chezmoi/nixos/modules`, or ask Nix: `nix eval --json ~/.local/share/chezmoi/nixos#nixosConfigurations.x1.options.services.tlp.settings.definitionsWithLocations`.
+1. Find the file. Options are grouped by topic, so tlp is in `modules/laptop.nix` and the firewall is in `modules/networking.nix`. If you do not know where an option is set, search for it with `rg 'services.tlp' ~/homelab/nixos/modules`, or ask Nix: `nix eval --json ~/homelab/nixos#nixosConfigurations.x1.options.services.tlp.settings.definitionsWithLocations`.
 2. Edit the value.
 3. `nh os switch`.
 
@@ -427,7 +427,7 @@ Say the new machine is a desktop called `tower`.
    `stateVersion` is the NixOS release you install with, and it stays that value forever after.
 5. If the disks are managed by disko, add `modules/hosts/tower/disko.nix` with `flake.modules.nixos.tower = { disko.devices = ...; };`, and add `inputs.disko.nixosModules.disko` to the imports.
 6. `git add nixos/modules/hosts/tower`, commit, push, and pull on the new machine.
-7. On the new machine, run `nh os switch`. It picks `tower` from the hostname. From any other machine, `nixos-rebuild build --flake ~/.local/share/chezmoi/nixos#tower` checks that it evaluates and builds.
+7. On the new machine, run `nh os switch`. It picks `tower` from the hostname. From any other machine, `nixos-rebuild build --flake ~/homelab/nixos#tower` checks that it evaluates and builds.
 
 `flake.nix` does not change. That was checked while building this refactor: a throwaway `modules/hosts/demo/configuration.nix` in a copy of this flake produced `nixosConfigurations.demo` with an untouched `flake.nix`, and x1 stayed identical.
 
@@ -443,7 +443,7 @@ Add your own `options` to a feature only when several hosts really vary in the s
 ### Package an app that is not in nixpkgs
 
 1. Create `modules/pkgs/foo.nix` in the same shape as `modules/pkgs/helium.nix`: `perSystem = { pkgs, ... }: { packages.foo = pkgs.callPackage ( <recipe> ) { }; };`.
-2. Build it alone: `git add nixos/modules/pkgs/foo.nix && nix build ~/.local/share/chezmoi/nixos#foo`.
+2. Build it alone: `git add nixos/modules/pkgs/foo.nix && nix build ~/homelab/nixos#foo`.
 3. Install it from a feature: add `packages.foo` to the list in `modules/apps.nix`. That file already binds `packages = self.packages.${pkgs.stdenv.hostPlatform.system}`.
 4. To bump a version, change `version`, set `hash = "";`, build, and copy the correct hash from the error.
 
@@ -472,7 +472,7 @@ For one package on the host, read it from the input inside the feature that inst
 ### Update inputs
 
 ```sh
-cd ~/.local/share/chezmoi/nixos
+cd ~/homelab/nixos
 tack look                # what an update would bring
 tack update              # everything
 tack update nixpkgs      # one input
@@ -485,9 +485,9 @@ After a push, the agent container flake picks up the new tools with `nix flake u
 ### Look around
 
 ```sh
-nix flake show ~/.local/share/chezmoi/nixos              # outputs: nixosConfigurations, packages, modules
+nix flake show ~/homelab/nixos              # outputs: nixosConfigurations, packages, modules
 nix repl
-nix-repl> :lf /home/mgajewskik/.local/share/chezmoi/nixos
+nix-repl> :lf /home/mgajewskik/homelab/nixos
 nix-repl> builtins.attrNames modules.nixos               # every feature on the shelf
 nix-repl> nixosConfigurations.x1.config.networking.hostName
 ```

@@ -1,4 +1,4 @@
-*ThinkPad X1 Extreme Gen 1 · NixOS 26.05 · flake at ~/.local/share/chezmoi/nixos*
+*ThinkPad X1 Extreme Gen 1 · NixOS 26.05 · flake at ~/homelab/nixos*
 
 # x1 NixOS Handbook
 
@@ -7,13 +7,13 @@ How the system you just installed works, how to run it day to day, how to fix it
 - **NixOS:** 26.05 "Yarara"
 - **nixpkgs pin:** nixos-26.05 @ 6f06d204
 - **Nix on the x1:** 2.34.9
-- **Flake:** ~/.local/share/chezmoi/nixos (chezmoi source dir, not deployed)
-- **Apply:** sudo nixos-rebuild switch --flake ~/.local/share/chezmoi/nixos#x1
+- **Flake:** ~/homelab/nixos (homelab repo, cloned by chezmoi on NixOS hosts)
+- **Apply:** sudo nixos-rebuild switch --flake ~/homelab/nixos#x1
 - **mise on the x1:** 2026.10.24, all_compile = false
 
 > **How this page was built.** The facts come from your flake files, the exact nixpkgs revision your `flake.lock` pins, the Nix 2.34 manual and the upstream docs linked in chapter 10. The research ran on the Arch laptop, not on the x1, so anything that depends on the live x1 state is marked *check on the x1* with the command that checks it.
 >
-> The flake lives in the chezmoi source dir, `~/.local/share/chezmoi/nixos/`, on every machine. `.chezmoiignore` keeps chezmoi from deploying it; `nixos-rebuild` reads it in place. On the x1, the `nrs` zsh alias runs `sudo nixos-rebuild switch` against it.
+> The flake lives in the homelab repo, `~/homelab/nixos/`, which chezmoi clones on NixOS hosts; `nixos-rebuild` reads it in place. On the x1, the `nrs` zsh alias runs `sudo nixos-rebuild switch` against it.
 
 ### Chapters
 
@@ -35,12 +35,12 @@ How the system you just installed works, how to run it day to day, how to fix it
 ### The five commands you will use most
 
 ``` sh
-# apply a change to ~/.local/share/chezmoi/nixos and make it the boot default
-$ sudo nixos-rebuild switch --flake ~/.local/share/chezmoi/nixos#x1
+# apply a change to ~/homelab/nixos and make it the boot default
+$ sudo nixos-rebuild switch --flake ~/homelab/nixos#x1
 # go back to the previous generation (until reboot; chapter 8 makes it stick)
 $ sudo nixos-rebuild switch --rollback
 # update all pinned inputs (nixpkgs, nixos-hardware, disko and the rest), then switch
-$ cd ~/.local/share/chezmoi/nixos && tack update
+$ cd ~/homelab/nixos && tack update
 # run a tool once without installing it
 $ nix shell nixpkgs#ripgrep
 # look up any option, offline
@@ -51,7 +51,7 @@ $ man configuration.nix
 
 NixOS is a Linux distribution where the whole operating system is the output of a build. You describe the system in Nix files. Nix builds every package, config file and systemd unit into a read-only directory called the Nix store, and then points the running system at the result. Changing the system means changing the files and building again. Nothing is edited in place.
 
-On the x1 the description is the flake in `~/.local/share/chezmoi/nixos`. Every `nixos-rebuild switch` produces one new, complete system, called a generation, and keeps the old ones so you can boot or switch back to any of them.
+On the x1 the description is the flake in `~/homelab/nixos`. Every `nixos-rebuild switch` produces one new, complete system, called a generation, and keeps the old ones so you can boot or switch back to any of them.
 
 ### How Arch and NixOS install a package
 
@@ -126,7 +126,7 @@ An old generation still exists until garbage collection deletes it. Your config 
 | On Arch you… | On this NixOS you… | Why |
 |----|----|----|
 | `pacman -S foo` | add `foo` to `environment.systemPackages`, rebuild. Or `nix shell nixpkgs#foo` for a one-off. | The package list is part of the build. |
-| `pacman -Syu` | `cd ~/.local/share/chezmoi/nixos && tack update`, then `nixos-rebuild switch`. Two steps. | The update only changes `.tack/pins.lock.json`. Nothing on the system changes until you switch. |
+| `pacman -Syu` | `cd ~/homelab/nixos && tack update`, then `nixos-rebuild switch`. Two steps. | The update only changes `.tack/pins.lock.json`. Nothing on the system changes until you switch. |
 | edit `/etc/foo.conf` | set the module option (`services.foo.settings`) or `environment.etc."foo.conf".text` | Most of `/etc` is symlinks into the read-only store. A hand edit fails or is replaced at the next switch. |
 | `systemctl enable foo` | `services.foo.enable = true;` | `/etc/systemd/system` is generated. `systemctl enable` of a system unit fails. User units, including those from `systemd.packages`, can still be enabled by hand. |
 | roll back with snap-pac snapshots | pick an older generation in the Limine menu, or `--rollback` | Old generations are complete systems. Root is not snapshotted, only `/home`. |
@@ -142,12 +142,12 @@ An old generation still exists until garbage collection deletes it. Your config 
 
 ## 02 · From flake.nix to a running system
 
-`sudo nixos-rebuild switch --flake ~/.local/share/chezmoi/nixos#x1` does four things in order: it reads the flake and its pins, evaluates the configuration, builds or downloads everything, and activates the result. Seeing those as separate stages tells you where an error came from.
+`sudo nixos-rebuild switch --flake ~/homelab/nixos#x1` does four things in order: it reads the flake and its pins, evaluates the configuration, builds or downloads everything, and activates the result. Seeing those as separate stages tells you where an error came from.
 
 **Stage 1: inputs**
 
 ```
-  ~/.local/share/chezmoi/nixos/.tack/pins.toml  --- asks for --->
+  ~/homelab/nixos/.tack/pins.toml  --- asks for --->
       nixpkgs           github:NixOS/nixpkgs/nixos-26.05
       nixpkgs-unstable  github:NixOS/nixpkgs/nixos-unstable
       flake-parts       github:hercules-ci/flake-parts
@@ -157,7 +157,7 @@ An old generation still exists until garbage collection deletes it. Your config 
       voxtype           github:peteonrails/voxtype           newest v* release tag
       vortix            github:Harry-kp/vortix               newest v* release tag
       tack              github:manic-systems/tack            newest v* release tag
-  ~/.local/share/chezmoi/nixos/.tack/pins.lock.json --- pins each to an exact git commit + content hash
+  ~/homelab/nixos/.tack/pins.lock.json --- pins each to an exact git commit + content hash
       nixpkgs           6f06d204...
       nixpkgs-unstable  04906337...
       flake-parts       ea2630b7...
@@ -235,14 +235,14 @@ Because the store path hash comes from the inputs, the binary cache can say "I a
 | `warning: the following units failed: foo.service` | 4 activation | Yes, the new generation is active. Fix forward or roll back. |
 | black screen or no boot after a kernel change | after reboot | Yes. Pick the previous generation in Limine. |
 
-> **Build before you switch.** `nixos-rebuild build --flake ~/.local/share/chezmoi/nixos#x1` runs stages 1 to 3 as your user and leaves a `./result` link. `nix store diff-closures /run/current-system ./result` then lists every package version that would change.
+> **Build before you switch.** `nixos-rebuild build --flake ~/homelab/nixos#x1` runs stages 1 to 3 as your user and leaves a `./result` link. `nix store diff-closures /run/current-system ./result` then lists every package version that would change.
 
 ## 03 · Your files, explained
 
 The flake is one `flake.nix` plus a `modules/` directory. Every `.nix` file under `modules/` is a flake-parts module, and import-tree loads all of them. Most files are a feature of the machine (network, laptop, desktop), one describes the x1 itself, and four package vendor apps. Each one is a Nix expression. Chapter 5 covers the syntax. Here the point is what each block does on the running x1. For why the flake is laid out this way, and how to add your own files, read [the dendritic flake guide](dendritic-flake-guide.md).
 
 ```
-~/.local/share/chezmoi/nixos/
+~/homelab/nixos/
 ├── flake.nix                       outputs only, and one line that loads modules/
 ├── flake.lock                      no inputs in it; tack keeps them elsewhere
 ├── .tack/
@@ -312,7 +312,7 @@ The flake is one `flake.nix` plus a `modules/` directory. Every `.nix` file unde
 - The `inputs = pins // { self = … }` line puts the pins into `self.inputs` as well. flake-parts reads `self.inputs`, which Nix normally fills from `flake.lock`. That lock has no inputs now, so without the line evaluation fails.
 - `outputs` is a function. Nix calls it with `self` and gets back an attribute set. Here the function does almost nothing: `flake-parts.lib.mkFlake` builds the attribute set from a list of modules, and `import-tree ./modules` is that list, every `.nix` file under `modules/`. Adding a file adds a module. Nothing lists the files.
 - `modules/flake-parts.nix` imports flake-parts' `modules` flake module, which adds the `flake.modules.<class>.<name>` option every feature file writes to, and sets `systems`.
-- The outputs come from the files. `modules/hosts/x1/configuration.nix` defines `nixosConfigurations.x1`, which is what `--flake ~/.local/share/chezmoi/nixos#x1` refers to. If you leave out `#x1`, nixos-rebuild uses the hostname, which is also `x1`. The `modules/pkgs/*.nix` files and `tools.nix` define `packages.<system>.*`, so `nix build ~/.local/share/chezmoi/nixos#helium` works too.
+- The outputs come from the files. `modules/hosts/x1/configuration.nix` defines `nixosConfigurations.x1`, which is what `--flake ~/homelab/nixos#x1` refers to. If you leave out `#x1`, nixos-rebuild uses the hostname, which is also `x1`. The `modules/pkgs/*.nix` files and `tools.nix` define `packages.<system>.*`, so `nix build ~/homelab/nixos#helium` works too.
 - `nixosSystem` evaluates one module, `self.modules.nixos.x1`, together with all NixOS modules. That module imports the feature modules. There is no `system = "x86_64-linux"` in the `nixosSystem` call. The platform comes from `nixpkgs.hostPlatform` in `hardware.nix`.
 - Nothing passes inputs into the NixOS modules by hand. A module file that needs an input or the flake itself takes `{ inputs, self, ... }:` from flake-parts, one level above the NixOS module it defines.
 - A side effect of `nixosSystem`: the x1's flake registry and `NIX_PATH` point `nixpkgs` at this exact locked nixpkgs. So `nix shell nixpkgs#foo` on the x1 uses the same revision as the system, mostly from the binary cache, with no extra download of nixpkgs.
@@ -391,7 +391,7 @@ Each feature file defines `flake.modules.nixos.<name>`, and the host file lists 
 
 Four files, one package each. `helium.nix`, `claude-desktop.nix` and `grok-bot.nix` take a vendor binary (a tarball or a .deb) and wrap it with `buildFHSEnv`. That wrapper starts the app inside a bubblewrap sandbox with a normal `/usr` and `/lib` built from nixpkgs, so the prebuilt Electron or Chromium binary finds its libraries. `crib.nix` only installs the crib binary from its release tarball. Chapter 7 walks through `modules/pkgs/helium.nix` line by line.
 
-Each file has the same shape: a flake-parts module whose `perSystem` defines `packages.<name> = pkgs.callPackage ( … ) { };`. The function inside the parentheses is the package, unchanged from a standalone package file. flake-parts builds it for each system in `systems`, so these are flake outputs: `nix build ~/.local/share/chezmoi/nixos#helium` builds one without a rebuild of the system. `apps.nix` and `tools.nix` reach them as `packages.helium` and so on, from `packages = self.packages.${pkgs.stdenv.hostPlatform.system};`.
+Each file has the same shape: a flake-parts module whose `perSystem` defines `packages.<name> = pkgs.callPackage ( … ) { };`. The function inside the parentheses is the package, unchanged from a standalone package file. flake-parts builds it for each system in `systems`, so these are flake outputs: `nix build ~/homelab/nixos#helium` builds one without a rebuild of the system. `apps.nix` and `tools.nix` reach them as `packages.helium` and so on, from `packages = self.packages.${pkgs.stdenv.hostPlatform.system};`.
 
 `modules/tools.nix` is not a package wrapper but it also defines a package. It has two parts. Its `perSystem` imports nixos-unstable and builds `packages.tools`, one `buildEnv` of the command-line tools that move faster than 26.05 (neovim, claude-code, uv, devenv and so on), with agent-browser wrapped to drop `LD_LIBRARY_PATH`. Its `flake.modules.nixos.tools` puts `packages.tools` and `packages.crib` into `environment.systemPackages`.
 
@@ -424,7 +424,7 @@ Each file has the same shape: a flake-parts module whose `perSystem` defines `pa
 └── lib64/ld-linux-x86-64.so.2 -> nix-ld (stock NixOS puts an error stub here)
 ```
 
-There is no `/etc/nixos`. That is where a classic install keeps `configuration.nix`. Your flake lives in `~/.local/share/chezmoi/nixos`, and you always pass `--flake ~/.local/share/chezmoi/nixos#x1`.
+There is no `/etc/nixos`. That is where a classic install keeps `configuration.nix`. Your flake lives in `~/homelab/nixos`, and you always pass `--flake ~/homelab/nixos#x1`.
 
 ### How a command resolves
 
@@ -588,7 +588,7 @@ let x = x + 1; in x                            # error: infinite recursion encou
 builtins.trace "hi" 1                          # prints "trace: hi", returns 1
 ```
 
-Laziness is why `nix eval ~/.local/share/chezmoi/nixos#nixosConfigurations.x1.config.services.tlp.settings` is fast: it forces only what that one option needs. It is also why errors point at the place a value was used, not where it was defined. `--show-trace` prints the whole chain.
+Laziness is why `nix eval ~/homelab/nixos#nixosConfigurations.x1.config.services.tlp.settings` is fast: it forces only what that one option needs. It is also why errors point at the place a value was used, not where it was defined. `--show-trace` prints the whole chain.
 
 ### String context: how dependencies are tracked
 
@@ -713,7 +713,7 @@ The flake-parts wrapper stores the module under `flake.modules.nixos.laptop`, an
      -> tlp.service has restartTriggers = [ that file ], so switch restarts it
 ```
 
-Every service in your config works this way. Check the result with `readlink -f /etc/tlp.conf` and `sudo tlp-stat -c`, or without building: `nix eval --raw ~/.local/share/chezmoi/nixos#nixosConfigurations.x1.config.environment.etc.'"tlp.conf"'.text`.
+Every service in your config works this way. Check the result with `readlink -f /etc/tlp.conf` and `sudo tlp-stat -c`, or without building: `nix eval --raw ~/homelab/nixos#nixosConfigurations.x1.config.environment.etc.'"tlp.conf"'.text`.
 
 ### How values merge
 
@@ -763,13 +763,13 @@ Nothing in this profile touches the GTX 1050 Ti, the fingerprint reader or Thund
 
 ``` sh
 # final value
-$ nix eval ~/.local/share/chezmoi/nixos#nixosConfigurations.x1.config.services.tlp.settings
+$ nix eval ~/homelab/nixos#nixosConfigurations.x1.config.services.tlp.settings
 # which files set it, and with what value
-$ nix eval --json ~/.local/share/chezmoi/nixos#nixosConfigurations.x1.options.services.tlp.settings.definitionsWithLocations
+$ nix eval --json ~/homelab/nixos#nixosConfigurations.x1.options.services.tlp.settings.definitionsWithLocations
 # which file declares it
-$ nix eval ~/.local/share/chezmoi/nixos#nixosConfigurations.x1.options.services.tlp.settings.declarations
+$ nix eval ~/homelab/nixos#nixosConfigurations.x1.options.services.tlp.settings.declarations
 # interactive, with tab completion; config, options, pkgs and lib are in scope
-$ nixos-rebuild repl --flake ~/.local/share/chezmoi/nixos#x1
+$ nixos-rebuild repl --flake ~/homelab/nixos#x1
 nix-repl> config.services.tlp.settings
 nix-repl> options.services.tlp.settings.description
 nix-repl> :r                 # reload after editing a file
@@ -857,9 +857,9 @@ Comments added; the file itself has none. The outer `perSystem` and `pkgs.callPa
 
 helium, claude-desktop and grok-bot are tack `fixed` pins that follow the vendor's newest release, so they update with the other inputs. [The tack guide](tack-guide.md) shows where each one reads its releases from.
 
-1.  `cd ~/.local/share/chezmoi/nixos && tack update helium` (or `claude-desktop`, `grok-bot`). tack finds the newest release, downloads it and locks its hash.
+1.  `cd ~/homelab/nixos && tack update helium` (or `claude-desktop`, `grok-bot`). tack finds the newest release, downloads it and locks its hash.
 2.  crib stays pinned in `crib.nix`: change `version`, then get the new hash with `nix store prefetch-file --json "<url>" | jq -r .hash`, or set `hash = "";`, build, and copy the `got:` value from the error.
-3.  Build just that package before switching: `nix build ~/.local/share/chezmoi/nixos#helium` (or `#claude-desktop`, `#grok-bot`, `#crib`). Then `nixos-rebuild build --flake ~/.local/share/chezmoi/nixos#x1` for the whole system.
+3.  Build just that package before switching: `nix build ~/homelab/nixos#helium` (or `#claude-desktop`, `#grok-bot`, `#crib`). Then `nixos-rebuild build --flake ~/homelab/nixos#x1` for the whole system.
 
 ### override and overrideAttrs
 
@@ -897,24 +897,24 @@ Then:
 
 1.  Create `modules/pkgs/foo.nix` in the same form as `modules/pkgs/crib.nix`: `{ perSystem = { pkgs, ... }: { packages.foo = pkgs.callPackage ( … ) { }; }; }`.
 2.  Add `packages.foo` to the `environment.systemPackages` list of a feature module that already has `packages = self.packages.${pkgs.stdenv.hostPlatform.system};`, such as `modules/apps.nix`.
-3.  `git add modules/pkgs/foo.nix`, because the flake is in the chezmoi git repo and import-tree only sees tracked files.
+3.  `git add modules/pkgs/foo.nix`, because the flake is in the homelab git repo and import-tree only sees tracked files.
 
 ## 08 · Daily operations
 
-> **git add new files first.** The flake is in the chezmoi git repo, and a flake in a git repo only sees files git knows about. Edits to tracked files are picked up, with a "Git tree is dirty" warning. A new file that is not added is invisible, and the error says it does not exist.
+> **git add new files first.** The flake is in the homelab git repo, and a flake in a git repo only sees files git knows about. Edits to tracked files are picked up, with a "Git tree is dirty" warning. A new file that is not added is invisible, and the error says it does not exist.
 
 ### Apply, test, preview
 
 | Goal | Command | Effect |
 |----|----|----|
-| apply now and on every boot | `sudo nixos-rebuild switch --flake ~/.local/share/chezmoi/nixos#x1` | build, new generation, Limine entry, activate |
-| apply now, old default on reboot | `sudo nixos-rebuild test --flake ~/.local/share/chezmoi/nixos#x1` | activate without a boot entry; reboot undoes it |
-| apply at next boot only | `sudo nixos-rebuild boot --flake ~/.local/share/chezmoi/nixos#x1` | for kernel, initrd, display or network changes you do not want live |
-| see what would restart | `sudo nixos-rebuild dry-activate --flake ~/.local/share/chezmoi/nixos#x1` | builds, lists unit changes, changes nothing |
-| see what would download or build | `nixos-rebuild dry-build --flake ~/.local/share/chezmoi/nixos#x1` | evaluation plus a plan |
-| build only, no root | `nixos-rebuild build --flake ~/.local/share/chezmoi/nixos#x1` | leaves `./result` |
-| what changed | `sudo nixos-rebuild switch --flake ~/.local/share/chezmoi/nixos#x1 --diff` | prints the package diff |
-| try the config in a VM | `nixos-rebuild build-vm --flake ~/.local/share/chezmoi/nixos#x1 && ./result/bin/run-x1-vm` | QEMU VM of the config; *not checked with the LUKS and btrfs disko layout* |
+| apply now and on every boot | `sudo nixos-rebuild switch --flake ~/homelab/nixos#x1` | build, new generation, Limine entry, activate |
+| apply now, old default on reboot | `sudo nixos-rebuild test --flake ~/homelab/nixos#x1` | activate without a boot entry; reboot undoes it |
+| apply at next boot only | `sudo nixos-rebuild boot --flake ~/homelab/nixos#x1` | for kernel, initrd, display or network changes you do not want live |
+| see what would restart | `sudo nixos-rebuild dry-activate --flake ~/homelab/nixos#x1` | builds, lists unit changes, changes nothing |
+| see what would download or build | `nixos-rebuild dry-build --flake ~/homelab/nixos#x1` | evaluation plus a plan |
+| build only, no root | `nixos-rebuild build --flake ~/homelab/nixos#x1` | leaves `./result` |
+| what changed | `sudo nixos-rebuild switch --flake ~/homelab/nixos#x1 --diff` | prints the package diff |
+| try the config in a VM | `nixos-rebuild build-vm --flake ~/homelab/nixos#x1 && ./result/bin/run-x1-vm` | QEMU VM of the config; *not checked with the LUKS and btrfs disko layout* |
 
 In 26.05, `nixos-rebuild` is the Python rewrite (nixos-rebuild-ng). Useful flags: `-L` prints build logs, `--show-trace` gives the full evaluation trace, `--keep-going`, `--offline`. Do not use `--upgrade`; it is for channels, and you have a flake.
 
@@ -941,24 +941,24 @@ $ sudo /run/current-system/bin/switch-to-configuration boot
 $ grep -A2 'default profile' /boot/limine/limine.conf   # check which entry is first
 ```
 
-This works after `switch --rollback` and after booting an older entry from the menu, because `/run/current-system` is the good generation in both cases. Then fix `~/.local/share/chezmoi/nixos`, for example with `git -C ~/.local/share/chezmoi revert <commit>`, or `git -C ~/.local/share/chezmoi checkout <good-commit> -- nixos/` to reset only the flake. The flake is the source of truth, so the next `switch` from an unfixed flake brings the broken system back.
+This works after `switch --rollback` and after booting an older entry from the menu, because `/run/current-system` is the good generation in both cases. Then fix `~/homelab/nixos`, for example with `git -C ~/homelab revert <commit>`, or `git -C ~/homelab checkout <good-commit> -- nixos/` to reset only the flake. The flake is the source of truth, so the next `switch` from an unfixed flake brings the broken system back.
 
 The rollback window is the smaller of the 10 Limine entries and the 14 days that `nix.gc` keeps.
 
 ### Update
 
 ``` sh
-$ cd ~/.local/share/chezmoi/nixos
+$ cd ~/homelab/nixos
 $ tack look                              # what an update would bring, writes nothing
 $ tack update                            # all inputs
 $ tack update nixpkgs                    # just one
 $ git diff .tack/pins.lock.json          # see the new revisions
-$ sudo nixos-rebuild switch --flake ~/.local/share/chezmoi/nixos#x1 --diff
+$ sudo nixos-rebuild switch --flake ~/homelab/nixos#x1 --diff
 # undo the update before switching
 $ tack undo
 ```
 
-Run tack from inside `~/.local/share/chezmoi/nixos`, or set `TACK_DIR`. `nix flake update` does nothing on this flake, because it has no flake inputs. [The tack guide](tack-guide.md) has the rest: holding an input back, adding one, rolling back.
+Run tack from inside `~/homelab/nixos`, or set `TACK_DIR`. `nix flake update` does nothing on this flake, because it has no flake inputs. [The tack guide](tack-guide.md) has the rest: holding an input back, adding one, rolling back.
 
 nixos-26.05 is a stable branch, so an update brings security and bug fixes, not new major versions. To move to the next release, change the nixpkgs `url` in `.tack/pins.toml` to `nixos-26.11`, run `tack update nixpkgs`, read the release notes, and rebuild. Keep `system.stateVersion = "26.05"`.
 
@@ -990,7 +990,7 @@ For one package newer than 26.05 has, take it from the `nixpkgs-unstable` input.
 $ sudo nix-env -p /nix/var/nix/profiles/system --delete-generations +5   # keep the last 5
 $ sudo nix-collect-garbage --delete-older-than 7d
 $ sudo nix-collect-garbage -d               # delete every old generation, then GC
-$ sudo nixos-rebuild boot --flake ~/.local/share/chezmoi/nixos#x1   # afterwards, so Limine drops dead entries
+$ sudo nixos-rebuild boot --flake ~/homelab/nixos#x1   # afterwards, so Limine drops dead entries
 $ systemctl list-timers nix-gc.timer         # the weekly automatic run
 $ sudo nix-store --optimise                  # dedupe files written before auto-optimise
 ```
@@ -1072,7 +1072,7 @@ environment.sessionVariables.EDITOR = "nvim";
 programs.nix-ld.libraries = with pkgs; [ libGL libx11 alsa-lib ];
 ```
 
-> **No secrets in the flake.** Everything in the store is readable by every user, and the flake is in a public repo. Because it sits inside the chezmoi repo, every evaluation copies all of the repo's tracked files into the store, not just `nixos/`. Keep secrets in files outside the store and reference them by string path, for example `passwordFile = "/var/lib/secrets/foo";`. Tools like sops-nix and agenix exist for this when you need them.
+> **No secrets in the flake.** Everything in the store is readable by every user, and the flake is in a public repo. Because it sits inside the homelab repo, every evaluation copies all of the repo's tracked files into the store, not just `nixos/`. Keep secrets in files outside the store and reference them by string path, for example `passwordFile = "/var/lib/secrets/foo";`. Tools like sops-nix and agenix exist for this when you need them.
 
 ### System versus dotfiles: who owns what
 
@@ -1135,8 +1135,8 @@ Read from the bottom up. The last `error:` line is the cause. The lines above it
 
 ``` sh
 $ nix log /nix/store/<hash>-foo.drv          # full log of the failed build
-$ sudo nixos-rebuild switch --flake ~/.local/share/chezmoi/nixos#x1 -L   # stream build logs
-$ nixos-rebuild build --flake ~/.local/share/chezmoi/nixos#x1 --keep-failed   # keep the build dir in /tmp
+$ sudo nixos-rebuild switch --flake ~/homelab/nixos#x1 -L   # stream build logs
+$ nixos-rebuild build --flake ~/homelab/nixos#x1 --keep-failed   # keep the build dir in /tmp
 $ nix develop nixpkgs#foo                  # enter foo's build environment, run phases by hand
 nix-shell$ unpackPhase; cd "$sourceRoot"; configurePhase; buildPhase
 ```
@@ -1162,12 +1162,12 @@ $ systemd-analyze blame
 ### Checking what the config says, without building
 
 ``` sh
-$ nix eval ~/.local/share/chezmoi/nixos#nixosConfigurations.x1.config.boot.loader.limine.maxGenerations
+$ nix eval ~/homelab/nixos#nixosConfigurations.x1.config.boot.loader.limine.maxGenerations
 10
-$ nix eval --json ~/.local/share/chezmoi/nixos#nixosConfigurations.x1.config.services.tlp.settings | jq
-$ nix eval --raw ~/.local/share/chezmoi/nixos#nixosConfigurations.x1.config.environment.etc.'"tlp.conf"'.text
-$ nixos-option --flake ~/.local/share/chezmoi/nixos#x1 services.tlp.settings
-$ nixos-rebuild repl --flake ~/.local/share/chezmoi/nixos#x1
+$ nix eval --json ~/homelab/nixos#nixosConfigurations.x1.config.services.tlp.settings | jq
+$ nix eval --raw ~/homelab/nixos#nixosConfigurations.x1.config.environment.etc.'"tlp.conf"'.text
+$ nixos-option --flake ~/homelab/nixos#x1 services.tlp.settings
+$ nixos-rebuild repl --flake ~/homelab/nixos#x1
 nix-repl> config.systemd.services.tlp.serviceConfig
 nix-repl> options.hardware.intelgpu.computeRuntime.definitionsWithLocations
 ```
@@ -1200,7 +1200,7 @@ $ sudo mount -o subvol=@home,compress=zstd:1,noatime /dev/mapper/root /mnt/home
 $ sudo mount /dev/disk/by-partlabel/disk-main-ESP /mnt/boot
 $ sudo nixos-enter --root /mnt
 # inside the installed system
-$ nixos-rebuild boot --flake /home/mgajewskik/.local/share/chezmoi/nixos#x1 --install-bootloader
+$ nixos-rebuild boot --flake /home/mgajewskik/homelab/nixos#x1 --install-bootloader
 $ passwd mgajewskik                        # if you need to reset it
 ```
 
@@ -1235,7 +1235,7 @@ Your config sets no `documentation.*` options, so the NixOS defaults apply: man 
 | `man nix-store`, `man nix-collect-garbage`, `man nix-shell` | The older commands, still used and still documented. |
 | `nix repl`, then `:l <nixpkgs>`, then `:doc builtins.map`, `:doc lib.mkIf` | Documentation for any builtin or `lib` function. |
 | `nix repl`, then `:l <nixpkgs>`, then `:e tlp` | Opens the package's source file in `$EDITOR`. Same as `EDITOR=nvim nix edit nixpkgs#tlp`. |
-| `nixos-rebuild repl --flake ~/.local/share/chezmoi/nixos#x1` | Your config, options, pkgs and lib in a REPL. `options.<path>.declarations` gives the module file that defines an option. |
+| `nixos-rebuild repl --flake ~/homelab/nixos#x1` | Your config, options, pkgs and lib in a REPL. `options.<path>.declarations` gives the module file that defines an option. |
 | `tldr nix` | Not installed. `nix shell nixpkgs#tldr` if you like it. |
 
 ### Reading the pinned nixpkgs source
@@ -1243,7 +1243,7 @@ Your config sets no `documentation.*` options, so the NixOS defaults apply: man 
 The fastest way to answer "what does this option really do" is to read the module, at the exact revision you run.
 
 ``` sh
-$ NIXPKGS=$(nix eval --raw ~/.local/share/chezmoi/nixos#nixosConfigurations.x1.pkgs.path)
+$ NIXPKGS=$(nix eval --raw ~/homelab/nixos#nixosConfigurations.x1.pkgs.path)
 $ echo $NIXPKGS                            # /nix/store/...-source, revision 6f06d204
 $ rg -l 'services.tlp' $NIXPKGS/nixos/modules
 $ nvim $NIXPKGS/nixos/modules/services/hardware/tlp.nix
@@ -1439,7 +1439,7 @@ Tips that keep flakes pleasant:
 - Commit `flake.lock`. It is what makes the shell the same next month and on another machine.
 - `nixpkgs.legacyPackages.${system}` does not allow unfree packages. For those, use `import nixpkgs { inherit system; config.allowUnfree = true; }`.
 - Libraries and headers go in `packages` too (`openssl`, `pkg-config`, `postgresql`). mise cannot provide those. This is where Nix pays off.
-- Keep one shared template. You could add `flake.templates.go-node = { path = ../templates/go-node; description = "…"; };` in a new module file `~/.local/share/chezmoi/nixos/modules/templates.nix` and start projects with `nix flake init -t ~/.local/share/chezmoi/nixos#go-node`.
+- Keep one shared template. You could add `flake.templates.go-node = { path = ../templates/go-node; description = "…"; };` in a new module file `~/homelab/nixos/modules/templates.nix` and start projects with `nix flake init -t ~/homelab/nixos#go-node`.
 
 ### Per-directory variables: mise \[env\] versus direnv
 
@@ -1574,7 +1574,7 @@ $ sudo /usr/local/share/nix-entrypoint.sh
 | project needs native libraries, headers, pkg-config | flake devShell + direnv | libraries are ordinary packages in Nix; mise cannot provide them |
 | project needs Postgres or Redis and several processes | devenv, or compose inside a devcontainer | devenv has services and `devenv up` |
 | reproducible CI | `mise install --locked` or `nix develop` with `flake.lock` | mise pins binaries with checksums; Nix pins the whole toolchain including libraries |
-| a system tool or service on the x1 | a feature module in `~/.local/share/chezmoi/nixos/modules/` (system packages: `cli.nix` or `apps.nix`) | part of the OS, rolled back with it |
+| a system tool or service on the x1 | a feature module in `~/homelab/nixos/modules/` (system packages: `cli.nix` or `apps.nix`) | part of the OS, rolled back with it |
 
 ### Can Nix replace mise for you?
 
@@ -1617,9 +1617,9 @@ About seven hours of reading in total, spread over a week. Every step ends with 
 |----|----|----|----|
 | 1 | 30 min | NixOS manual: "Changing the Configuration" and "Upgrading NixOS". Skip the installation chapters. | Add one package, `switch`, roll back, switch again. Watch `nixos-rebuild list-generations`. |
 | 2 | 90 min | [nix.dev: Nix language basics](https://nix.dev/tutorials/nix-language), the whole page. | Type every example into `nix repl`. Then read `modules/pkgs/helium.nix` and `flake.nix` again without this page. |
-| 3 | 60 min | [nix.dev: module system](https://nix.dev/tutorials/module-system/) and the NixOS manual chapter "Writing NixOS Modules". | In `nixos-rebuild repl --flake ~/.local/share/chezmoi/nixos#x1`, trace `services.tlp.settings` and `boot.loader.limine` with `definitionsWithLocations`. |
-| 4 | 45 min | Man pages only: `man nixos-rebuild`, `man configuration.nix`, `nix flake --help`, `man nix3-why-depends`, `man nix3-store-diff-closures`, `man nix.conf`. | `nixos-rebuild build --flake ~/.local/share/chezmoi/nixos#x1` then `nix store diff-closures /run/current-system ./result`, and `sudo nixos-rebuild dry-activate --flake ~/.local/share/chezmoi/nixos#x1`. |
-| 5 | 30 min | [nix.dev: flakes](https://nix.dev/concepts/flakes) and [wiki: Flakes](https://wiki.nixos.org/wiki/Flakes). | `nix flake metadata ~/.local/share/chezmoi/nixos`, `nix flake show ~/.local/share/chezmoi/nixos`, then an update with `tack update` and a rollback of `.tack/pins.lock.json` with git. |
+| 3 | 60 min | [nix.dev: module system](https://nix.dev/tutorials/module-system/) and the NixOS manual chapter "Writing NixOS Modules". | In `nixos-rebuild repl --flake ~/homelab/nixos#x1`, trace `services.tlp.settings` and `boot.loader.limine` with `definitionsWithLocations`. |
+| 4 | 45 min | Man pages only: `man nixos-rebuild`, `man configuration.nix`, `nix flake --help`, `man nix3-why-depends`, `man nix3-store-diff-closures`, `man nix.conf`. | `nixos-rebuild build --flake ~/homelab/nixos#x1` then `nix store diff-closures /run/current-system ./result`, and `sudo nixos-rebuild dry-activate --flake ~/homelab/nixos#x1`. |
+| 5 | 30 min | [nix.dev: flakes](https://nix.dev/concepts/flakes) and [wiki: Flakes](https://wiki.nixos.org/wiki/Flakes). | `nix flake metadata ~/homelab/nixos`, `nix flake show ~/homelab/nixos`, then an update with `tack update` and a rollback of `.tack/pins.lock.json` with git. |
 | 6 | 30 min | NixOS manual: "Administration" and "Troubleshooting". The 26.05 release notes, only for options you use. | Boot an older generation once from the Limine menu, on purpose. |
 | 7 | 15 min each | Wiki pages for Btrfs, Limine, Podman, Nix-ld, Sway. disko docs. The nixos-hardware x1-extreme directory. | Confirm one wiki claim against `man configuration.nix` or the module source. |
 | 8 | when needed | [nix-direnv README](https://github.com/nix-community/nix-direnv) (10 min), then [devenv getting started](https://devenv.sh/getting-started/). | Stage 3 and 4 of the migration path in chapter 11. |
@@ -1633,7 +1633,7 @@ Skip for now: most of the Nixpkgs manual (use it for lookups only), cross-compil
 | `sudo pacman -S foo` | add `foo` to `environment.systemPackages`, switch. To try it: `nix shell nixpkgs#foo`. |
 | `sudo nvim /etc/foo.conf` | find the `services.foo` option. `/etc` is regenerated on every switch, and links into the store are read-only. |
 | `systemctl enable foo` | `services.foo.enable = true;`. `systemctl enable` of a system unit fails, because `/etc/systemd/system` is generated. User units in `~/.config/systemd/user` work as usual. |
-| `pacman -Syu` | `cd ~/.local/share/chezmoi/nixos && tack update`, then switch. Nothing changes until you switch. |
+| `pacman -Syu` | `cd ~/homelab/nixos && tack update`, then switch. Nothing changes until you switch. |
 | timeshift or a snapshot of `/` before updates | generations. Root does not need snapshots: the config and lock are the system. Back up `/home`, the flake, and the `/var/lib` paths from chapter 4. |
 | AUR | nixpkgs has most of it. For the rest, write a package in `modules/pkgs/` like Helium. |
 | `./configure && make install` | in a `nix shell` or devShell with the libraries, or in a devcontainer |
@@ -1649,7 +1649,7 @@ I found these while reading your flake against nixpkgs 26.05. None of them is ap
 | `mediaRuntime` keeps its default `vpl-gpu-rt` | The option description says Media SDK for Gen 8 to 11 and OneVPL for Gen 12+. The UHD 630 is Gen 9.5. This only affects Quick Sync through VPL. VA-API video decoding uses another driver. | Leave it. The alternative, `intel-media-sdk`, is marked end-of-life and insecure in nixpkgs, so selecting it would also need `permittedInsecurePackages`. Check video decoding: `nix shell nixpkgs#libva-utils -c vainfo`. |
 | No package suggestion for unknown commands | command-not-found needs a database that flake-based nixpkgs does not include. | `programs.nix-index.enable = true;` plus a one-time `nix-index` run, or use `nix-locate` by hand (chapter 8). |
 | `apropos` and `man -k` return nothing | `documentation.man.cache.enable` defaults to false. | Set it to true (chapter 10). Check: `apropos limine`. |
-| Limine can list a generation that GC already deleted | `nix.gc` removes generations older than 14 days, but `limine.conf` is only rewritten on the next switch or boot. This is an inference from how the two work, not observed. | Run `sudo nixos-rebuild boot --flake ~/.local/share/chezmoi/nixos#x1` after a manual GC. Check: compare the Limine menu with `nixos-rebuild list-generations`. |
+| Limine can list a generation that GC already deleted | `nix.gc` removes generations older than 14 days, but `limine.conf` is only rewritten on the next switch or boot. This is an inference from how the two work, not observed. | Run `sudo nixos-rebuild boot --flake ~/homelab/nixos#x1` after a manual GC. Check: compare the Limine menu with `nixos-rebuild list-generations`. |
 | `auto-optimise-store` without `nix.optimise` | Only new store paths are deduplicated. Paths written before the setting stay as they are. | One-off: `sudo nix-store --optimise`. Periodic: `nix.optimise.automatic = true;`. |
 | `boot.initrd.systemd.enable = true` | Already the default in 26.05. Harmless, just redundant. | Delete the line if you like. |
 | `voxtype.override { onnxSupport = true; }` | nixpkgs has the same thing as an alias, `voxtype-onnx`. | Either works. |
@@ -1663,26 +1663,26 @@ I found these while reading your flake against nixpkgs 26.05. None of them is ap
 
 ``` sh
 # change the system
-sudo nixos-rebuild switch --flake ~/.local/share/chezmoi/nixos#x1
-sudo nixos-rebuild test   --flake ~/.local/share/chezmoi/nixos#x1
-sudo nixos-rebuild boot   --flake ~/.local/share/chezmoi/nixos#x1
+sudo nixos-rebuild switch --flake ~/homelab/nixos#x1
+sudo nixos-rebuild test   --flake ~/homelab/nixos#x1
+sudo nixos-rebuild boot   --flake ~/homelab/nixos#x1
 sudo nixos-rebuild switch --rollback
 nixos-rebuild list-generations
 # update
-cd ~/.local/share/chezmoi/nixos && tack look
-cd ~/.local/share/chezmoi/nixos && tack update
-git -C ~/.local/share/chezmoi/nixos diff .tack/pins.lock.json
+cd ~/homelab/nixos && tack look
+cd ~/homelab/nixos && tack update
+git -C ~/homelab/nixos diff .tack/pins.lock.json
 # preview
-nixos-rebuild build --flake ~/.local/share/chezmoi/nixos#x1
+nixos-rebuild build --flake ~/homelab/nixos#x1
 nix store diff-closures /run/current-system ./result
-sudo nixos-rebuild dry-activate --flake ~/.local/share/chezmoi/nixos#x1
+sudo nixos-rebuild dry-activate --flake ~/homelab/nixos#x1
 ```
 
 ``` sh
 # inspect the config
-nixos-rebuild repl --flake ~/.local/share/chezmoi/nixos#x1
-nix eval ~/.local/share/chezmoi/nixos#nixosConfigurations.x1.config.<option>
-nixos-option --flake ~/.local/share/chezmoi/nixos#x1 <option>
+nixos-rebuild repl --flake ~/homelab/nixos#x1
+nix eval ~/homelab/nixos#nixosConfigurations.x1.config.<option>
+nixos-option --flake ~/homelab/nixos#x1 <option>
 man configuration.nix
 # packages
 nix search nixpkgs <name>
@@ -1694,7 +1694,7 @@ nix path-info -Sh /run/current-system
 
 ``` sh
 # debug
-nixos-rebuild build --flake ~/.local/share/chezmoi/nixos#x1 --show-trace -L
+nixos-rebuild build --flake ~/homelab/nixos#x1 --show-trace -L
 nix log /nix/store/<hash>-<name>.drv
 systemctl --failed
 journalctl -u <unit> -b
@@ -1723,7 +1723,7 @@ nix shell nixpkgs#devenv -c devenv init
 
 | Path | What |
 |----|----|
-| `~/.local/share/chezmoi/nixos` | the flake: the only place you edit the system |
+| `~/homelab/nixos` | the flake: the only place you edit the system |
 | `/run/current-system`, `/run/booted-system` | active and booted generation |
 | `/nix/var/nix/profiles/system-*-link` | all generations |
 | `/run/current-system/sw/bin` | every system program |
@@ -1731,4 +1731,4 @@ nix shell nixpkgs#devenv -c devenv init
 | `/boot/limine/limine.conf` | boot menu, rewritten on switch |
 | `/var/lib`, `/home`, `/etc/shadow` | state the flake does not manage |
 
-Grounded in `~/.local/share/chezmoi/nixos` (nixpkgs nixos-26.05 at 6f06d204, nixos-hardware 04c6b94f, disko de570873), Nix 2.34 on the x1, and the chezmoi dotfiles as of 2026-10-30. Language examples were checked with the Nix evaluator. Snippets marked "not built" were only parsed. Commands that read live system state were not run on the x1. Check them there before you rely on their exact output.
+Grounded in `~/homelab/nixos` (nixpkgs nixos-26.05 at 6f06d204, nixos-hardware 04c6b94f, disko de570873), Nix 2.34 on the x1, and the chezmoi dotfiles as of 2026-10-30. Language examples were checked with the Nix evaluator. Snippets marked "not built" were only parsed. Commands that read live system state were not run on the x1. Check them there before you rely on their exact output.

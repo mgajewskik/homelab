@@ -18,7 +18,7 @@
           dates = "weekly";
           extraArgs = "--keep 10 --keep-since 14d --keep-one";
         };
-        flake = "${config.users.users.${config.my.user}.home}/.local/share/chezmoi/nixos";
+        flake = "${config.users.users.${config.my.user}.home}/homelab/nixos";
       };
     };
 }
