@@ -69,7 +69,7 @@ pre-commit install    # once per clone: fast hygiene + secret checks before ever
 
 | Path | Contents |
 |---|---|
-| [nixos/](nixos/) | NixOS host configurations and NixOS guides in `nixos/docs/` |
+| [nixos/](nixos/) | NixOS host configurations (`flake-parts` + `tack`) and `devenv/` agent container template |
 | [docs/](docs/README.md) | Diátaxis documentation, ADRs, and living plans |
 | [scripts/](scripts/) | Local check and helper scripts |
 | [AGENTS.md](AGENTS.md) | Agent guardrails, execution boundaries, and documentation rules |
