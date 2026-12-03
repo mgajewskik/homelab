@@ -33,7 +33,7 @@
    nix search nixpkgs <name>
    ```
 
-2. Add the package in one place only. Do not list the same program in both stable `systemPackages` and `nixos/modules/tools.nix`: NixOS merges package lists with collisions ignored, so one branch wins silently.
+2. Add the package in one place only. Do not list the same program in both stable `systemPackages` and `nixos/modules/tools.nix`: NixOS merges package lists with collisions ignored, so one branch wins silently. (If you want to add a per-user CLI or standalone GUI app imperatively without rebuilding the host, use [Manage packages with nix profile](./manage-nix-profile.md) instead.)
 
    - **Stable system package:** add its attribute name to `environment.systemPackages` in the matching feature module (`nixos/modules/cli.nix` for CLI tools, `nixos/modules/apps.nix` for GUI apps, `nixos/modules/desktop.nix` for desktop utilities).
    - **Unstable global CLI tool (shared with agent containers):** add its attribute name to `packages.tools` (`pkgsUnstable.buildEnv`) in `nixos/modules/tools.nix`.

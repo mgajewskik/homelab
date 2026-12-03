@@ -2,7 +2,7 @@
 
 Command lookup for validating this repository, operating `x1`, managing `tack` pins, inspecting flake/system state, managing the Nix store, and debugging failures.
 
-On `x1`, `programs.nh.flake` exports `NH_FLAKE=/home/mgajewskik/homelab/nixos`, so `nh os ...` targets the `nixos/` flake without an explicit path. For step-by-step workflows, see [Operate a NixOS Host](../how-to/operate-nixos-host.md), [Manage Flake Inputs](../how-to/manage-flake-inputs.md), and [Debug NixOS](../how-to/debug-nixos.md). For flake structure and pin specs, see [NixOS Flake Reference](nixos-flake.md).
+On `x1`, `programs.nh.flake` exports `NH_FLAKE=/home/mgajewskik/homelab/nixos`, so `nh os ...` targets the `nixos/` flake without an explicit path. For step-by-step workflows, see [Operate a NixOS Host](../how-to/operate-nixos-host.md), [Manage Flake Inputs](../how-to/manage-flake-inputs.md), [Manage Packages with `nix profile`](../how-to/manage-nix-profile.md), and [Debug NixOS](../how-to/debug-nixos.md). For flake structure and pin specs, see [NixOS Flake Reference](nixos-flake.md).
 
 ## Repo Static Checks
 
@@ -88,6 +88,23 @@ Run inside `~/homelab/nixos` (or pass `TACK_DIR=~/homelab/nixos/.tack`). `nix fl
 | `nix path-info -Sh /run/current-system` | Prints total closure size of the active system. |
 | `nix why-depends /run/current-system nixpkgs#<pkg>` | Prints dependency chain pulling `<pkg>` into the active system. |
 | `sudo nix-store --optimise` | Hard-links identical files already present in `/nix/store`. |
+
+## User Profiles (`nix profile`)
+
+Requires Nix `2.30+` for `add` (`install` is kept as an alias); pass `--profile <path>` on any subcommand to target a non-default profile. On hosts without `nix-command flakes` in `nix.conf`, prepend `--extra-experimental-features 'nix-command flakes'`.
+
+| Command | Purpose |
+|---|---|
+| `nix profile add nixpkgs#<pkg>` | Adds `<pkg>` to `~/.nix-profile` (on `x1`, resolves `nixpkgs` via `/etc/nix/registry.json` to pinned `nixos-26.05`). Add `--priority <N>` (default `5`, lower wins) to resolve file collisions. |
+| `nix profile add github:NixOS/nixpkgs/nixos-unstable#<pkg>` | Adds `<pkg>` tracking upstream `nixos-unstable` independently of host pins. |
+| `NIXPKGS_ALLOW_UNFREE=1 nix profile add --impure nixpkgs#<pkg>` | Adds an unfree package (pure flake evaluation ignores `nixpkgs.config.allowUnfree`). |
+| `nix profile list` | Lists installed packages with their `Name`, original/locked flake URLs, and store paths (add `--json` for machine-readable output including priorities). |
+| `nix profile upgrade <name>` / `--all` / `--regex <re>` | Upgrades unlocked profile entries to their latest flake version (add `--dry-run` to preview; pass `NIXPKGS_ALLOW_UNFREE=1 ... --impure` for unfree packages). |
+| `nix profile remove <name>` / `--all` / `--regex <re>` | Removes matching entries (or a store path) from the profile. |
+| `nix profile history` | Shows top-level package additions, removals, and upgrades per profile generation. |
+| `nix profile diff-closures` | Shows full dependency closure diffs between profile generations (also works on system profiles via `--profile /nix/var/nix/profiles/system`). |
+| `nix profile rollback [--to <version>]` | Switches the profile to the previous generation or `<version>` (add `--dry-run` to preview). |
+| `nix profile wipe-history [--older-than <N>d]` | Deletes non-current profile generations (add `--dry-run` to preview). |
 
 ## Debugging and Services
 

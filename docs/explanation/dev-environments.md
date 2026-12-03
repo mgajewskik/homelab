@@ -123,6 +123,7 @@ Why this architecture is attractive on NixOS:
 | Situation | Best fit | Why |
 | --- | --- | --- |
 | Try a CLI tool once | `nix shell nixpkgs#<pkg>` (or `nix run`) | Instant cache hit against `x1`'s pinned `nixpkgs`; nothing installed or left to clean up. |
+| Add a per-user CLI or standalone GUI app without rebuilding | `nix profile add` ([Nix profiles](./nix-profiles.md)) | Persists across reboots with independent rollback and no `sudo`; imperative host-local state, best as a staging area or escape hatch. |
 | Everyday personal CLI tools on `x1` | `nixos/modules/tools.nix` (`nixpkgs-unstable`) | Atomic upgrades/rollbacks with the host, shared directly with NixOS agent containers, no `nix-ld` workarounds. |
 | Brand-new upstream release ahead of `nixpkgs-unstable`, or non-NixOS team repo | Project-local `mise.toml` | Upstream binaries the day they ship; identical workflow across NixOS, other Linux distros, macOS, and Debian containers. |
 | Project needing native libraries, headers, or `pkg-config` | Project `flake.nix` `devShell` (+ `direnv`) | Libraries and compilers are first-class pinned dependencies; `mise` cannot supply C headers. |
@@ -135,6 +136,7 @@ Why this architecture is attractive on NixOS:
 
 - [`nixos/devenv/README.md`](../../nixos/devenv/README.md) — setup, daily commands, security model, and live-verification checklist for Nix tools, `devenv`, and agent containers
 - [NixOS Mental Model](./nixos-mental-model.md) — store paths, `nix-ld`, `envfs`, and how `PATH` resolves on `x1`
+- [Nix Profiles](./nix-profiles.md) — imperative per-user profiles, `XDG_DATA_DIRS` integration, and declarative vs imperative trade-offs
 - [Dendritic Flake Architecture](./dendritic-flake-architecture.md) — how `modules/tools.nix` and `flake.nixpkgs` expose outputs to downstream flakes
 - [NixOS Flake Reference](../reference/nixos-flake.md) — complete module inventory
 - [Manage Flake Inputs](../how-to/manage-flake-inputs.md) — updating `nixpkgs-unstable` and other pins with `tack`
