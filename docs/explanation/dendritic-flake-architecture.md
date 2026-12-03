@@ -94,7 +94,7 @@ The entire evaluation chain starts in `nixos/flake.nix`, flows through `import-t
 
 - Importing `inputs.flake-parts.flakeModules.modules` defines the `flake.modules.<class>.<name>` deferred-module shelf.
 - `systems = [ "x86_64-linux" ];` tells `perSystem` which architectures to materialize package outputs for.
-- `flake.nixpkgs = inputs.nixpkgs;` exports the tack-pinned `nixpkgs` as a flake output. Because `nixos/` has no native inputs in `flake.lock`, downstream flakes such as `nixos/devenv/.box/flake.nix` cannot write `nixpkgs.follows = "tools/nixpkgs"`. Reading `tools.nixpkgs` instead lets the agent container flake inherit the exact `nixos-26.05` revision `x1` runs, so host and container share store paths.
+- `flake.nixpkgs = inputs.nixpkgs;` exports the tack-pinned `nixpkgs` as a flake output. Because `nixos/` has no native inputs in `flake.lock`, downstream flakes such as `nixos/devenv/.box/flake.nix` cannot write `nixpkgs.follows = "tools/nixpkgs"`. Reading `tools.nixpkgs` instead lets the agent container flake inherit the exact `nixos-26.11` revision `x1` runs, so host and container share store paths.
 
 ## Reading the three kinds of module file
 
@@ -112,7 +112,6 @@ A feature file publishes one named NixOS module on `flake.modules.nixos.<name>`.
       enable = true;
       alsa.enable = true;
       pulse.enable = true;
-      jack.enable = true;
       extraConfig.pipewire."99-disable-x11-bell"."context.properties"."module.x11.bell" = false;
     };
   };

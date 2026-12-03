@@ -95,7 +95,7 @@ Requires Nix `2.30+` for `add` (`install` is kept as an alias); pass `--profile 
 
 | Command | Purpose |
 |---|---|
-| `nix profile add nixpkgs#<pkg>` | Adds `<pkg>` to `~/.nix-profile` (on `x1`, resolves `nixpkgs` via `/etc/nix/registry.json` to pinned `nixos-26.05`). Add `--priority <N>` (default `5`, lower wins) to resolve file collisions. |
+| `nix profile add nixpkgs#<pkg>` | Adds `<pkg>` to `~/.nix-profile` (on `x1`, resolves `nixpkgs` via `/etc/nix/registry.json` to pinned `nixos-26.11`). Add `--priority <N>` (default `5`, lower wins) to resolve file collisions. |
 | `nix profile add github:NixOS/nixpkgs/nixos-unstable#<pkg>` | Adds `<pkg>` tracking upstream `nixos-unstable` independently of host pins. |
 | `NIXPKGS_ALLOW_UNFREE=1 nix profile add --impure nixpkgs#<pkg>` | Adds an unfree package (pure flake evaluation ignores `nixpkgs.config.allowUnfree`). |
 | `nix profile list` | Lists installed packages with their `Name`, original/locked flake URLs, and store paths (add `--json` for machine-readable output including priorities). |

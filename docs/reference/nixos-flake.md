@@ -38,7 +38,7 @@ All 13 pins declared in `nixos/.tack/pins.toml` (10 flake inputs and 3 `fixed` u
 
 | Pin | Type | Source / Tracking | `follows` | `unpack` | Consumed by |
 |---|---|---|---|---|---|
-| `nixpkgs` | `flake` | `github:NixOS/nixpkgs/nixos-26.05` (branch) | — | — | System `pkgs` for `x1`; re-exported as `flake.nixpkgs` |
+| `nixpkgs` | `flake` | `github:NixOS/nixpkgs/nixos-26.11` (branch) | — | — | System `pkgs` for `x1`; re-exported as `flake.nixpkgs` |
 | `nixpkgs-unstable` | `flake` | `github:NixOS/nixpkgs/nixos-unstable` (branch) | — | — | `modules/tools.nix` (`packages.tools`) and `tack` pin |
 | `flake-parts` | `flake` | `github:hercules-ci/flake-parts` (default branch) | `nixpkgs-lib = "nixpkgs"` | — | `flake.nix`, `modules/flake-parts.nix` |
 | `import-tree` | `flake` | `github:vic/import-tree`, `tag = "v{version}"` | — | — | `flake.nix` (auto-imports `modules/`) |
@@ -72,8 +72,8 @@ Each file publishes a deferred NixOS module under `flake.modules.nixos.<name>`:
 |---|---|---|
 | `modules/agentbox.nix` | `agentbox` | `boot.enableContainers`; NAT on `ve-*`; `systemd-networkd` ignores `ve-*` (`05-agentbox-veth`); nftables tables `agentbox` (blocks container traffic to host, peers, and RFC 1918/CGNAT/link-local) and `nixbld` (blocks `nixbld` download builds from host/LAN except `127.0.0.53:53`); `container@` caps (`MemoryMax = "12G"`, `TasksMax = 4096`, `CPUQuota = "600%"`); `devenv.cachix.org` substituter. |
 | `modules/apps.nix` | `apps` | Imports `inputs.luciole.nixosModules.default` with `programs.luciole.enable`, `xdg.mime.defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop"`, and `noctalia.cachix.org` substituter; GUI `environment.systemPackages`: `ghostty`, `kitty`, `alacritty`, `firefox`, `brave`, `google-chrome`, `packages.helium`, `packages.claude-desktop`, `packages.grok-bot`, `evince`, `ristretto`, `vlc`, `pavucontrol`, `easyeffects`, `udiskie`, `inputs.voxtype.packages.<system>.onnx`, `insync`, `obsidian`, `bitwarden-desktop`. |
-| `modules/audio.nix` | `audio` | `security.rtkit.enable`; `services.pipewire` (ALSA, PulseAudio, JACK) with `module.x11.bell = false` to avoid PipeWire segfaults on XWayland exit. |
-| `modules/boot.nix` | `boot` | `boot.loader.limine` (`maxGenerations = 10`, default 5s timeout); `boot.loader.efi.canTouchEfiVariables`; `boot.initrd.systemd.enable`; blacklists `pcspkr` and `snd_pcsp`; `hardware.enableRedistributableFirmware`. |
+| `modules/audio.nix` | `audio` | `security.rtkit.enable`; `services.pipewire` (ALSA, PulseAudio) with `module.x11.bell = false` to avoid PipeWire segfaults on XWayland exit. |
+| `modules/boot.nix` | `boot` | `boot.loader.limine` (`maxGenerations = 10`, default 5s timeout); `boot.loader.efi.canTouchEfiVariables`; blacklists `pcspkr` and `snd_pcsp`; `hardware.enableRedistributableFirmware`. |
 | `modules/cli.nix` | `cli` | `services.envfs.enable`; `programs.nix-ld.enable`; `programs.tack` (using `inputs.tack`); CLI system packages (`git`, `vim`, `gcc`, diagnostics, networking/storage tools, `restic`, `rclone`, `wireguard-tools`, `inputs.vortix`, `impala`, `yubikey-manager`, `jq`, `bubblewrap`, `socat`, `syncthing`, etc.). |
 | `modules/desktop.nix` | `desktop` | `programs.sway` (GTK wrapper, `swaybg`/`swayidle`/`swaylock`/`grim`/`slurp`/`satty`/`wl-clipboard`/`brightnessctl`/`playerctl`/`libnotify`); `programs.uwsm`; `security.soteria` with `polkit-soteria` display-session wrapper; `programs.gpu-screen-recorder`; `xdg.portal.wlr` `slurp` screencast chooser; `programs.dconf` dark/Arc-Dark/Papirus-Dark/phinger-cursors/JetBrainsMono profile; `udisks2` and `gvfs`; `mako` and `vicinae` user services; Noto and JetBrainsMono Nerd fonts; Wayland utilities (`waybar`, `wl-clip-persist`, `wlsunset`, `wlr-randr`, `wtype`, `wev`, `wlogout`, `nwg-displays`, `nwg-look`, `xdg-utils`). |
 | `modules/keys.nix` | `keys` | `services.pcscd` plus polkit rule allowing `config.my.user` smartcard access outside a login session; `gnome-keyring` (with `gcr-ssh-agent` disabled); `programs.ssh.startAgent`; `programs.gnupg.agent` with `pinentry-gnome3`. |
@@ -172,7 +172,7 @@ There is no `/etc/nixos`; the authoritative flake path on `x1` is `~/homelab/nix
 | [NixOS Manual](https://nixos.org/manual/nixos/stable/) · [Options](https://nixos.org/manual/nixos/stable/options) · [Release Notes](https://nixos.org/manual/nixos/stable/release-notes) | System administration, module authoring, and stable-branch option specs. |
 | [Nix Reference Manual](https://nix.dev/manual/nix/stable/) | Expression language, builtins, store architecture, CLI reference, and `nix.conf`. |
 | [Nixpkgs Manual](https://nixos.org/manual/nixpkgs/stable/) | `stdenv` phases, fetchers, trivial builders, and `.override` / `.overrideAttrs`. |
-| [search.nixos.org Packages (26.05)](https://search.nixos.org/packages?channel=26.05) · [Options (26.05)](https://search.nixos.org/options?channel=26.05) | Package attribute lookup and option source links on channel `26.05`. |
+| [search.nixos.org Packages (26.11)](https://search.nixos.org/packages?channel=26.11) · [Options (26.11)](https://search.nixos.org/options?channel=26.11) | Package attribute lookup and option source links on channel `26.11`. |
 | [noogle.dev](https://noogle.dev/) | Searchable `builtins` and `lib` function signatures and examples. |
 | [mynixos.com](https://mynixos.com/) | Option browser including external flake modules such as `disko`. |
 | [NixOS Wiki](https://wiki.nixos.org/wiki/NixOS) | Topic recipes (verify option names against `man configuration.nix` or pinned source). |

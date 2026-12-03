@@ -8,7 +8,7 @@
     "import-tree": "github:vic/import-tree",
     "luciole": "github:noctalia-dev/luciole/cachix",
     "nixos-hardware": "github:NixOS/nixos-hardware",
-    "nixpkgs": "github:NixOS/nixpkgs/nixos-26.05",
+    "nixpkgs": "github:NixOS/nixpkgs/nixos-26.11",
     "nixpkgs-unstable": "github:NixOS/nixpkgs/nixos-unstable",
     "tack": "github:manic-systems/tack",
     "vortix": "github:Harry-kp/vortix",
@@ -91,9 +91,9 @@
     "type": "github",
     "owner": "NixOS",
     "repo": "nixpkgs",
-    "rev": "6f06d204d8f2d8761d9da78778745974a3216381",
-    "narHash": "sha256-loLMnbbS4KhmG2ln9EY6f0YMNCA273Yx02oWYQ9IMeE=",
-    "lastModified": 1793294725,
+    "rev": "ddb397fda8b255035d717e1d2b9170f57a8edfc7",
+    "narHash": "sha256-G8xrdE/SekvMGFcFUBT6yRhWtfuewfq9tCb70HiSy3k=",
+    "lastModified": 1796208495,
     "public": true
   },
   "nixpkgs-unstable": {

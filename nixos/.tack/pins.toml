@@ -86,7 +86,7 @@ url = "github:NixOS/nixos-hardware"
 nixpkgs = "nixpkgs"
 
 [inputs.nixpkgs]
-url = "github:NixOS/nixpkgs/nixos-26.05"
+url = "github:NixOS/nixpkgs/nixos-26.11"
 
 [inputs.nixpkgs-unstable]
 url = "github:NixOS/nixpkgs/nixos-unstable"

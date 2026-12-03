@@ -8,7 +8,7 @@ For step-by-step commands, see [Manage packages with nix profile](../how-to/mana
 
 Packages in `/nix/store/<hash>-<name>-<version>` cannot be put on `PATH` one by one without managing hundreds of entries. A profile solves that by building a union directory of symlinks inside the store (`bin/`, `share/applications/`, `share/icons/`, `share/man/`, etc.) and pointing a numbered generation link at it.
 
-For a regular user on Nix 2.24+ (`x1` runs Nix `2.34.9` via `nixos-26.05`), the default user profile uses a three-hop symlink chain:
+For a regular user on Nix 2.24+ (`x1` runs Nix `2.35.6` via `nixos-26.11`), the default user profile uses a three-hop symlink chain:
 
 ```text
   ~/.nix-profile                                    (or $XDG_STATE_HOME/nix/profile if
@@ -47,10 +47,10 @@ Across **different** profiles, there is no collision error — lookup order is d
 
 ## How `x1` integrates user profiles
 
-On `x1` (`nixos-26.05`), NixOS wires the default user profile into both shells and graphical sessions automatically. No extra NixOS module changes are required to start using the default profile:
+On `x1` (`nixos-26.11`), NixOS wires the default user profile into both shells and graphical sessions automatically. No extra NixOS module changes are required to start using the default profile:
 
 1. **CLI features already enabled.** `nixos/modules/nix.nix` sets `nix.settings.experimental-features = [ "nix-command" "flakes" ]`. `use-xdg-base-directories` is left at its default (`false`), so `~/.nix-profile` is the active link.
-2. **Profile search order (`environment.profiles`).** NixOS 26.05 constructs `environment.profiles` in this precedence order:
+2. **Profile search order (`environment.profiles`).** NixOS 26.11 constructs `environment.profiles` in this precedence order:
 
    ```text
    1. $HOME/.nix-profile                    <- imperative nix profile (default)
@@ -66,8 +66,8 @@ On `x1` (`nixos-26.05`), NixOS wires the default user profile into both shells a
    - **`XDG_DATA_DIRS`** includes each profile's `/share`, so `.desktop` files, icons, and MIME metadata under `~/.nix-profile/share` are exposed to Wayland sessions and launchers such as `vicinae` (`nixos/modules/desktop.nix`). If `~/.nix-profile` did not exist when your graphical session started, or if a launcher caches entries, restart the launcher or re-login so it picks up the directory.
    - **Custom profiles (`--profile <path>`)** are *not* in `environment.profiles`. A custom profile's `bin/` and `share/` stay invisible to your shell and launcher unless you add the path yourself.
 
-3. **Flake registry resolution and upgrades.** Because `x1` is built via `inputs.nixpkgs.lib.nixosSystem`, NixOS enables `nixpkgs.flake.setFlakeRegistry` by default and writes `/etc/nix/registry.json` pointing `nixpkgs` at `x1`'s pinned `nixos-26.05` store path. That changes how `nix profile add` and `nix profile upgrade` behave depending on the flake reference you choose:
-   - **`nixpkgs#<pkg>`** resolves through `/etc/nix/registry.json` to `x1`'s pinned `nixos-26.05` revision — no extra `nixpkgs` download and a fast binary-cache hit. Because `manifest.json` records the unlocked original URL `flake:nixpkgs`, running `nix profile upgrade` after `tack update nixpkgs && nh os switch` advances the package to match the host's new pin.
+3. **Flake registry resolution and upgrades.** Because `x1` is built via `inputs.nixpkgs.lib.nixosSystem`, NixOS enables `nixpkgs.flake.setFlakeRegistry` by default and writes `/etc/nix/registry.json` pointing `nixpkgs` at `x1`'s pinned `nixos-26.11` store path. That changes how `nix profile add` and `nix profile upgrade` behave depending on the flake reference you choose:
+   - **`nixpkgs#<pkg>`** resolves through `/etc/nix/registry.json` to `x1`'s pinned `nixos-26.11` revision — no extra `nixpkgs` download and a fast binary-cache hit. Because `manifest.json` records the unlocked original URL `flake:nixpkgs`, running `nix profile upgrade` after `tack update nixpkgs && nh os switch` advances the package to match the host's new pin.
    - **`github:NixOS/nixpkgs/nixos-unstable#<pkg>`** tracks upstream `nixos-unstable` independently of `x1`'s `.tack/` pins; `nix profile upgrade` fetches the latest upstream commit.
    - **`~/homelab/nixos#<pkg>`** installs any package exported by this repo's flake (`helium`, `claude-desktop`, `grok-bot`, `crib`, `tools`) using `.tack/pins.lock.json`.
    - **Pinned commits** (such as `github:NixOS/nixpkgs/<rev>#<pkg>`) stay frozen forever; `nix profile upgrade` skips them because a locked commit has no newer version.

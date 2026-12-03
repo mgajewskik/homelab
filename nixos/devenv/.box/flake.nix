@@ -13,7 +13,7 @@
 #
 # WHAT I GET INSIDE, as in my devcontainers
 #   - my tools: the package x1 installs from nixos-unstable (nixos/modules/tools.nix in my homelab repo: chezmoi, mise,
-#     neovim, herdr, claude, pi, agent-browser, gh, devenv, ...), plus jq from nixos-26.05, part of the system, so
+#     neovim, herdr, claude, pi, agent-browser, gh, devenv, ...), plus jq from nixos-26.11, part of the system, so
 #     nothing downloads per container
 #   - my dotfiles: the first entry runs chezmoi init --apply from my dotfiles repo, as crib does
 #   - herdr: its server runs as a service, so agents keep running after I detach; `nix run path:.box#herdr`
@@ -72,7 +72,7 @@
 # `nix flake update tools` here, then update; for the dotfiles, `chezmoi update` inside.
 {
   inputs = {
-    # my NixOS flake: its tools package, and the nixos-26.05 x1 runs (its tack-pinned nixpkgs output), so the container
+    # my NixOS flake: its tools package, and the nixos-26.11 x1 runs (its tack-pinned nixpkgs output), so the container
     # shares x1's store paths
     tools.url = "github:mgajewskik/homelab?dir=nixos";
   };
@@ -331,8 +331,8 @@
               security.sudo.enable = false;
               # no setuid programs (su, passwd, mount, fusermount, newuidmap, ...): a bug in one would be a way to root.
               # Except unix_chkpwd, which pam_unix runs to check my account when my user's systemd starts; without it
-              # user@1000 fails with "cannot retrieve authentication info", and herdr's service with it. These are
-              # nixos-26.05's defaults; a wrapper a later nixpkgs adds comes back on.
+              # user@1000 fails with "cannot retrieve authentication info", and herdr's service with it. These cover
+              # nixos-26.11's defaults; a wrapper a later nixpkgs adds comes back on.
               security.wrappers = lib.genAttrs [
                 "chsh"
                 "fusermount"

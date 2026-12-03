@@ -4,7 +4,7 @@
 
 | Outcome | Target | Tools / Access | Updated |
 |---|---|---|---|
-| Add, inspect, upgrade, remove, roll back, and prune imperative per-user packages without rebuilding NixOS | User profile (`~/.nix-profile` -> `$XDG_STATE_HOME/nix/profiles/profile`) on `x1` or any Nix host | `nix` (2.30+; `x1` runs `2.34.9`), regular user account (no `sudo`) | 2026-12-03 |
+| Add, inspect, upgrade, remove, roll back, and prune imperative per-user packages without rebuilding NixOS | User profile (`~/.nix-profile` -> `$XDG_STATE_HOME/nix/profiles/profile`) on `x1` or any Nix host | `nix` (2.30+; `x1` runs `2.35.6`), regular user account (no `sudo`) | 2026-12-03 |
 
 ## Prerequisites
 
@@ -25,7 +25,7 @@
 
 2. Add the package using `nix profile add` (`nix profile install` is an older alias from before Nix 2.30):
 
-   - **From the host's pinned `nixpkgs`** (on `x1`, resolves via `/etc/nix/registry.json` to `nixos-26.05`):
+   - **From the host's pinned `nixpkgs`** (on `x1`, resolves via `/etc/nix/registry.json` to `nixos-26.11`):
 
      ```sh
      nix profile add nixpkgs#<pkg>
