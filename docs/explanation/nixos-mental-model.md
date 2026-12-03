@@ -84,17 +84,17 @@ Rebuilding `x1` passes through four distinct stages. Knowing which stage failed 
 ### Stage 1: Inputs (`.tack/`)
 
 ```text
-  nixos/.tack/pins.toml        declares 12 pins:
-                                 9 flake inputs (nixpkgs, nixpkgs-unstable,
-                                   flake-parts, import-tree, nixos-hardware,
-                                   disko, voxtype, vortix, tack)
+  nixos/.tack/pins.toml        declares 13 pins:
+                                 10 flake inputs (nixpkgs, nixpkgs-unstable,
+                                   flake-parts, import-tree, luciole,
+                                   nixos-hardware, disko, voxtype, vortix, tack)
                                  3 fixed vendor pins (helium, claude-desktop,
                                    grok-bot)
   nixos/.tack/pins.lock.json   locks each pin to an exact commit/hash or version/sha256
   nixos/.tack/default.nix      resolver imported by flake.nix
 ```
 
-`nixos/flake.nix` declares no native flake `inputs`, and `nixos/flake.lock` stays empty. Instead, `flake.nix` imports `./.tack`, which reads `.tack/pins.lock.json` and exposes all 12 pins. Until `tack update` rewrites `.tack/pins.lock.json`, every rebuild evaluates the exact same upstream revisions and vendor artifacts. See [Dendritic Flake Architecture](./dendritic-flake-architecture.md) for how `tack` and `flake-parts` connect, and [Manage Flake Inputs](../how-to/manage-flake-inputs.md) for updating pins.
+`nixos/flake.nix` declares no native flake `inputs`, and `nixos/flake.lock` stays empty. Instead, `flake.nix` imports `./.tack`, which reads `.tack/pins.lock.json` and exposes all 13 pins. Until `tack update` rewrites `.tack/pins.lock.json`, every rebuild evaluates the exact same upstream revisions and vendor artifacts. See [Dendritic Flake Architecture](./dendritic-flake-architecture.md) for how `tack` and `flake-parts` connect, and [Manage Flake Inputs](../how-to/manage-flake-inputs.md) for updating pins.
 
 ### Stage 2: Evaluation
 

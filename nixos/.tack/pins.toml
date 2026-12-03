@@ -74,6 +74,11 @@ nixpkgs-lib = "nixpkgs"
 url = "github:vic/import-tree"
 tag = "v{version}"
 
+# Omit nixpkgs follows: overriding luciole's nixpkgs misses noctalia.cachix.org
+# and forces local gdk-pixbuf/librsvg builds until luciole is in nixpkgs.
+[inputs.luciole]
+url = "github:noctalia-dev/luciole/cachix"
+
 [inputs.nixos-hardware]
 url = "github:NixOS/nixos-hardware"
 

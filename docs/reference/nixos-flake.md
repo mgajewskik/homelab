@@ -34,7 +34,7 @@ Inputs are managed by [tack](https://docs.manic.systems/tack) rather than `flake
 
 ### Pins Inventory
 
-All 12 pins declared in `nixos/.tack/pins.toml` (9 flake inputs and 3 `fixed` upstream binary downloads):
+All 13 pins declared in `nixos/.tack/pins.toml` (10 flake inputs and 3 `fixed` upstream binary downloads):
 
 | Pin | Type | Source / Tracking | `follows` | `unpack` | Consumed by |
 |---|---|---|---|---|---|
@@ -42,6 +42,7 @@ All 12 pins declared in `nixos/.tack/pins.toml` (9 flake inputs and 3 `fixed` up
 | `nixpkgs-unstable` | `flake` | `github:NixOS/nixpkgs/nixos-unstable` (branch) | — | — | `modules/tools.nix` (`packages.tools`) and `tack` pin |
 | `flake-parts` | `flake` | `github:hercules-ci/flake-parts` (default branch) | `nixpkgs-lib = "nixpkgs"` | — | `flake.nix`, `modules/flake-parts.nix` |
 | `import-tree` | `flake` | `github:vic/import-tree`, `tag = "v{version}"` | — | — | `flake.nix` (auto-imports `modules/`) |
+| `luciole` | `flake` | `github:noctalia-dev/luciole/cachix` (branch) | — | — | `modules/apps.nix` (`nixosModules.default`) |
 | `nixos-hardware` | `flake` | `github:NixOS/nixos-hardware` (default branch) | `nixpkgs = "nixpkgs"` | — | `modules/hosts/x1/configuration.nix` (`lenovo-thinkpad-x1-extreme`) |
 | `disko` | `flake` | `github:nix-community/disko`, `tag = "v{version}"` | `nixpkgs = "nixpkgs"` | — | `modules/hosts/x1/configuration.nix`, `disko.nix` |
 | `vortix` | `flake` | `github:Harry-kp/vortix`, `tag = "v{version}"` | `nixpkgs = "nixpkgs"` | — | `modules/cli.nix` (`packages.<system>.vortix`) |
@@ -70,7 +71,7 @@ Each file publishes a deferred NixOS module under `flake.modules.nixos.<name>`:
 | File | Module name | Key options and packages |
 |---|---|---|
 | `modules/agentbox.nix` | `agentbox` | `boot.enableContainers`; NAT on `ve-*`; `systemd-networkd` ignores `ve-*` (`05-agentbox-veth`); nftables tables `agentbox` (blocks container traffic to host, peers, and RFC 1918/CGNAT/link-local) and `nixbld` (blocks `nixbld` download builds from host/LAN except `127.0.0.53:53`); `container@` caps (`MemoryMax = "12G"`, `TasksMax = 4096`, `CPUQuota = "600%"`); `devenv.cachix.org` substituter. |
-| `modules/apps.nix` | `apps` | GUI `environment.systemPackages`: `ghostty`, `kitty`, `alacritty`, `firefox`, `brave`, `google-chrome`, `packages.helium`, `packages.claude-desktop`, `packages.grok-bot`, `nemo-with-extensions`, `evince`, `ristretto`, `vlc`, `pavucontrol`, `easyeffects`, `udiskie`, `inputs.voxtype.packages.<system>.onnx`, `insync`, `obsidian`, `bitwarden-desktop`. |
+| `modules/apps.nix` | `apps` | Imports `inputs.luciole.nixosModules.default` with `programs.luciole.enable`, `xdg.mime.defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop"`, and `noctalia.cachix.org` substituter; GUI `environment.systemPackages`: `ghostty`, `kitty`, `alacritty`, `firefox`, `brave`, `google-chrome`, `packages.helium`, `packages.claude-desktop`, `packages.grok-bot`, `evince`, `ristretto`, `vlc`, `pavucontrol`, `easyeffects`, `udiskie`, `inputs.voxtype.packages.<system>.onnx`, `insync`, `obsidian`, `bitwarden-desktop`. |
 | `modules/audio.nix` | `audio` | `security.rtkit.enable`; `services.pipewire` (ALSA, PulseAudio, JACK) with `module.x11.bell = false` to avoid PipeWire segfaults on XWayland exit. |
 | `modules/boot.nix` | `boot` | `boot.loader.limine` (`maxGenerations = 10`, default 5s timeout); `boot.loader.efi.canTouchEfiVariables`; `boot.initrd.systemd.enable`; blacklists `pcspkr` and `snd_pcsp`; `hardware.enableRedistributableFirmware`. |
 | `modules/cli.nix` | `cli` | `services.envfs.enable`; `programs.nix-ld.enable`; `programs.tack` (using `inputs.tack`); CLI system packages (`git`, `vim`, `gcc`, diagnostics, networking/storage tools, `restic`, `rclone`, `wireguard-tools`, `inputs.vortix`, `impala`, `yubikey-manager`, `jq`, `bubblewrap`, `socat`, `syncthing`, etc.). |

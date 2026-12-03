@@ -6,6 +6,7 @@
     "grok-bot": "https://downloads.cursor.com/grokbot/stable/{commit}/linux/x64/grok-bot_{version}_amd64.deb",
     "helium": "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64_linux.tar.xz",
     "import-tree": "github:vic/import-tree",
+    "luciole": "github:noctalia-dev/luciole/cachix",
     "nixos-hardware": "github:NixOS/nixos-hardware",
     "nixpkgs": "github:NixOS/nixpkgs/nixos-26.05",
     "nixpkgs-unstable": "github:NixOS/nixpkgs/nixos-unstable",
@@ -67,6 +68,15 @@
     "public": true,
     "tag": "v0.3.0",
     "version": "0.3.0"
+  },
+  "luciole": {
+    "type": "github",
+    "owner": "noctalia-dev",
+    "repo": "luciole",
+    "rev": "5bc34ea6fa9532b603a89aba64429eddd84999fb",
+    "narHash": "sha256-3lyfrx2rx/6m5t8RONiluJX8yzhsmJ855YMxpbiF7aU=",
+    "lastModified": 1796306256,
+    "public": true
   },
   "nixos-hardware": {
     "type": "github",

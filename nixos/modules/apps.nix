@@ -6,6 +6,21 @@
       packages = self.packages.${pkgs.stdenv.hostPlatform.system};
     in
     {
+      imports = [ inputs.luciole.nixosModules.default ];
+
+      programs.luciole.enable = true;
+
+      xdg.mime.defaultApplications = {
+        "inode/directory" = "dev.noctalia.luciole.desktop";
+      };
+
+      nix.settings = {
+        extra-substituters = [ "https://noctalia.cachix.org" ];
+        extra-trusted-public-keys = [
+          "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+        ];
+      };
+
       environment.systemPackages = with pkgs; [
         ghostty
         kitty
@@ -16,7 +31,6 @@
         packages.helium
         packages.claude-desktop
         packages.grok-bot
-        nemo-with-extensions
         evince
         ristretto
         vlc
