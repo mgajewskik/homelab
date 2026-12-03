@@ -22,6 +22,7 @@
       keys
       podman
       agentbox
+      rex
       syncthing
       cli
       desktop

@@ -11,7 +11,7 @@ For architecture rationale, see [Dendritic Flake Architecture](../explanation/de
 | Output | Type | Defined in | Description |
 |---|---|---|---|
 | `nixosConfigurations.x1` | NixOS configuration (`x86_64-linux`) | `modules/hosts/x1/configuration.nix` | Evaluates `inputs.nixpkgs.lib.nixosSystem` with `[ self.modules.nixos.x1 ]`. |
-| `modules.nixos.<name>` | Deferred NixOS modules (18 entries) | `modules/*.nix`, `modules/hosts/x1/*.nix` | 17 feature modules plus `x1`, enabled via `inputs.flake-parts.flakeModules.modules`. |
+| `modules.nixos.<name>` | Deferred NixOS modules (19 entries) | `modules/*.nix`, `modules/hosts/x1/*.nix` | 18 feature modules plus `x1`, enabled via `inputs.flake-parts.flakeModules.modules`. |
 | `nixpkgs` | Pinned `nixpkgs` input | `modules/flake-parts.nix` | Re-exported `inputs.nixpkgs` so downstream flakes (such as `nixos/devenv/.box/flake.nix`) can consume the same revision without flake `follows`. |
 | `packages.x86_64-linux.*` | 5 derivations | `modules/pkgs/*.nix`, `modules/tools.nix` | `claude-desktop`, `crib`, `grok-bot`, `helium`, and `tools` (`dotfiles-tools`). |
 
@@ -34,12 +34,13 @@ Inputs are managed by [tack](https://docs.manic.systems/tack) rather than `flake
 
 ### Pins Inventory
 
-All 13 pins declared in `nixos/.tack/pins.toml` (10 flake inputs and 3 `fixed` upstream binary downloads):
+All 14 pins declared in `nixos/.tack/pins.toml` (11 flake inputs and 3 `fixed` upstream binary downloads):
 
 | Pin | Type | Source / Tracking | `follows` | `unpack` | Consumed by |
 |---|---|---|---|---|---|
 | `nixpkgs` | `flake` | `github:NixOS/nixpkgs/nixos-26.05` (branch) | — | — | System `pkgs` for `x1`; re-exported as `flake.nixpkgs` |
 | `nixpkgs-unstable` | `flake` | `github:NixOS/nixpkgs/nixos-unstable` (branch) | — | — | `modules/tools.nix` (`packages.tools`) and `tack` pin |
+| `rex` | `flake` | `https://pkgs.superlogical.com/rex/nix/stable.tar.gz` (channel tarball locked to immutable release URL) | `nixpkgs = "nixpkgs"` | — | `modules/rex.nix` (`nixosModules.default`) |
 | `flake-parts` | `flake` | `github:hercules-ci/flake-parts` (default branch) | `nixpkgs-lib = "nixpkgs"` | — | `flake.nix`, `modules/flake-parts.nix` |
 | `import-tree` | `flake` | `github:vic/import-tree`, `tag = "v{version}"` | — | — | `flake.nix` (auto-imports `modules/`) |
 | `luciole` | `flake` | `github:noctalia-dev/luciole/cachix` (branch) | — | — | `modules/apps.nix` (`nixosModules.default`) |
@@ -84,6 +85,7 @@ Each file publishes a deferred NixOS module under `flake.modules.nixos.<name>`:
 | `modules/openssh.nix` | `openssh` | `services.openssh` (`PermitRootLogin = "no"`, `PasswordAuthentication = false`). |
 | `modules/podman.nix` | `podman` | `virtualisation.podman` (`enable = true`, `dockerCompat = true`). |
 | `modules/printing.nix` | `printing` | CUPS with `cups-brother-dcpt720dw`; declarative default printer `brother` via `hardware.printers`; Avahi (`nssmdns4 = true`, `openFirewall = true`). |
+| `modules/rex.nix` | `rex` | Imports `inputs.rex.nixosModules.default`; runs `services.rex` as `config.my.user` (`socketMode = "0600"`) with built-in Tailscale (`hostname = "rex-${config.networking.hostName}"`), installs `rex` + `xterm-rex` terminfo + SSH terminfo guard, sets `REX_RUNTIME_DIR = "/run/rex"`, and restores `XDG_RUNTIME_DIR` to `/run/user/<uid>` in spawned shells. |
 | `modules/syncthing.nix` | `syncthing` | Installs Syncthing user unit via `systemd.packages` and enables `systemd.user.services.syncthing` under `default.target` (starts at boot because `modules/user.nix` sets `linger = true`). |
 | `modules/tools.nix` | `tools` | `perSystem.packages.tools`: `dotfiles-tools` `buildEnv` of 41 packages from `nixpkgs-unstable` (`allowUnfree = true`), including `mise`, `chezmoi`, `tmux`, `starship`, `fzf`, `zoxide`, `eza`, `bat` + `bat-extras`, `ripgrep`, `fd`, `dust`, `yazi-unwrapped`, `difftastic`, `neovim`, `tree-sitter`, `k9s`, `kubectl`, `awscli2`, `uv`, `ty`, `procs`, `gh`, `go`, `python3`, `nodejs`, `lazyssh`, `lazygit`, `lazyjournal`, `herdr`, `claude-code`, `antigravity-cli`, `pi-coding-agent`, wrapped `agent-browser` (unsets `LD_LIBRARY_PATH`), `rtk`, `devenv`. `flake.modules.nixos.tools` installs `packages.tools` and `packages.crib`. |
 | `modules/user.nix` | `user` | Declares `options.my.user` (`lib.types.nonEmptyStr`, default `"mgajewskik"`); creates normal user in `wheel` with `shell = pkgs.zsh` and `linger = true` (starts the user systemd manager at boot so `default.target` user services such as `syncthing` run before login); enables `programs.zsh`. |
@@ -94,7 +96,7 @@ All three files contribute to `flake.modules.nixos.x1`:
 
 | File | Role | Key settings |
 |---|---|---|
-| `configuration.nix` | Host declaration and feature list | Defines `flake.nixosConfigurations.x1`; imports `inputs.disko.nixosModules.disko`, `inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-extreme`, and all 17 feature modules; sets `networking.hostName = "x1"`, hibernation (`boot.resumeDevice = "/dev/mapper/root"`, `boot.kernelParams = [ "resume_offset=533760" ]`), `hardware.intelgpu.computeRuntime = "legacy"`, and `system.stateVersion = "26.05"` (immutable after install). Commented blocks document optional proprietary NVIDIA PRIME (`legacy_580`) and NFS `/mnt/backups`. |
+| `configuration.nix` | Host declaration and feature list | Defines `flake.nixosConfigurations.x1`; imports `inputs.disko.nixosModules.disko`, `inputs.nixos-hardware.nixosModules.lenovo-thinkpad-x1-extreme`, and all 18 feature modules; sets `networking.hostName = "x1"`, hibernation (`boot.resumeDevice = "/dev/mapper/root"`, `boot.kernelParams = [ "resume_offset=533760" ]`), `hardware.intelgpu.computeRuntime = "legacy"`, and `system.stateVersion = "26.05"` (immutable after install). Commented blocks document optional proprietary NVIDIA PRIME (`legacy_580`) and NFS `/mnt/backups`. |
 | `disko.nix` | Disk layout and home snapper config | GPT on `/dev/nvme0n1`: 1 GiB vfat `ESP` (`/boot`, `umask=0077`) and LUKS2 `root` (`allowDiscards = true`) containing Btrfs subvolumes `@` (`/`), `@home` (`/home`), `@nix` (`/nix`), `@home_snapshots` (`/home/.snapshots`) mounted with `compress=zstd:1,noatime`, plus `@swap` (`/swap`, 35 GiB swapfile). Configures `services.snapper.configs.home` (manual snapshots only, `NUMBER_LIMIT = 10`). |
 | `hardware.nix` | Hardware scan module | Imports `installer/scan/not-detected.nix`; sets initrd modules (`xhci_pci`, `nvme`, `usb_storage`, `sd_mod`), `boot.kernelModules = [ "kvm-intel" ]`, `nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux"`, and Intel CPU microcode updates. |
 
@@ -136,7 +138,7 @@ There is no `/etc/nixos`; the authoritative flake path on `x1` is `~/homelab/nix
 | OS, services, and global tools | NixOS flake (`nixos/`) | Kernel, bootloader, networking, firewall, systemd system units, GUI apps, and global CLI tools (`modules/tools.nix` + `packages.crib`). |
 | User dotfiles and user session config | `chezmoi` dotfiles | `~/.zshrc`, `~/.config/*` (Sway, waybar, starship, `mise` settings without global `[tools]`), user systemd units in `~/.config/systemd/user`. |
 | Per-project dev environments | Project `mise.toml`, flake `devShell`, `devenv`, or agent containers | Project-local toolchains, services, and isolated containers; see [Development Environments](../explanation/dev-environments.md) and [nixos/devenv/README.md](../../nixos/devenv/README.md). |
-| Unmanaged host state | Local host (manual backup / `snapper`) | `/home` user data (`snapper` manual snapshots in `/home/.snapshots`), `/var/lib/bluetooth`, `/var/lib/cups`, `/var/lib/iwd`, `/var/lib/nixos` (UID/GID allocations — never delete), `/etc/shadow`, `/etc/ssh/ssh_host_*`, `/var/log/journal`. |
+| Unmanaged host state | Local host (manual backup / `snapper`) | `/home` user data (`snapper` manual snapshots in `/home/.snapshots`), `/var/lib/bluetooth`, `/var/lib/cups`, `/var/lib/iwd`, `/var/lib/nixos` (UID/GID allocations — never delete), `/var/lib/rex` (Rex session state and embedded Tailscale node identity), `/etc/shadow`, `/etc/ssh/ssh_host_*`, `/var/log/journal`. |
 
 ## Flake Evaluation Rules That Bite
 

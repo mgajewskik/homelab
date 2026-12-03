@@ -91,6 +91,12 @@ url = "github:NixOS/nixpkgs/nixos-26.05"
 [inputs.nixpkgs-unstable]
 url = "github:NixOS/nixpkgs/nixos-unstable"
 
+[inputs.rex]
+url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
+
+[inputs.rex.follows]
+nixpkgs = "nixpkgs"
+
 [inputs.vortix]
 url = "github:Harry-kp/vortix"
 tag = "v{version}"
