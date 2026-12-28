@@ -73,10 +73,11 @@ Pins in `nixos/.tack/pins.toml` are organized into three update-cadence groups (
    git diff .tack/pins.lock.json
    ```
 
-5. From the repository root (`~/homelab`), validate statically, then switch on `x1` (see [Operate a NixOS host](./operate-nixos-host.md)):
+5. From the repository root (`~/homelab`), validate statically, preview what will build locally (especially after `fast` / `nixpkgs-unstable` bumps), then switch on `x1` (see [Operate a NixOS host](./operate-nixos-host.md)):
 
    ```sh
    mise run checks
+   nixos-rebuild dry-build --flake ./nixos#x1
    nh os switch
    ```
 
@@ -132,7 +133,7 @@ If you already switched the host, roll back the running generation too (see [Ope
    tack add <name> github:<owner>/<repo> --follows nixpkgs
    ```
 
-   Or add an `[inputs.<name>]` table to `nixos/.tack/pins.toml` by hand and run `tack update <name>`.
+   Omit `--follows nixpkgs` for upstream flakes that ship their own binary cache (such as `devenv` on `devenv.cachix.org` or `luciole` on `noctalia.cachix.org`); overriding their `nixpkgs` busts the cache and can trigger local builds against mismatched library versions. Or add an `[inputs.<name>]` table to `nixos/.tack/pins.toml` by hand and run `tack update <name>`.
 
 2. From the repository root (`~/homelab`), stage any new or modified files under `nixos/.tack/` so Nix can evaluate them:
 

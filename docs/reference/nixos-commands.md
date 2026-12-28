@@ -112,6 +112,9 @@ Requires Nix `2.30+` for `add` (`install` is kept as an alias); pass `--profile 
 |---|---|
 | `<command> --show-trace` | Appends the full evaluation trace to any `nix`, `nixos-rebuild`, or `nh` failure (add `-L` for build logs). |
 | `nix log /nix/store/<hash>-<name>.drv` | Prints the build log for a derivation. |
+| `nix derivation show /nix/store/<hash>-<name>.drv` | Prints a derivation's inputs, builder, environment, and source revisions as JSON. |
+| `nix why-depends --derivation <target.drv> <dep.drv>` | Prints the build-time dependency chain pulling `<dep.drv>` into `<target.drv>`. |
+| `nix build --dry-run ~/homelab/nixos#<pkg>` | Lists derivations that would build locally vs paths fetched from caches for one package. |
 | `systemctl --failed` | Lists failed system units (pass `--user` for user units). |
 | `journalctl -u <unit> -b` | Shows logs for a system unit since current boot (pass `--user` for user units). |
 | `systemctl cat <unit>` | Prints the effective unit file and drop-ins (pass `--user` for user units). |

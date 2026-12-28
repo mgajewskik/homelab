@@ -4,7 +4,7 @@
 
 | Outcome | Target | Tools / Access | Updated |
 |---|---|---|---|
-| Isolate and resolve evaluation, build, runtime, binary, boot, disk, and `tack` failures | `nixos/` flake and NixOS hosts (`x1`) | `nix`, `nixos-rebuild`, `nixos-option`, `systemctl`, `journalctl`, `nh`, `tack`, NixOS live ISO (boot recovery) | 2026-12-01 |
+| Isolate and resolve evaluation, build, runtime, binary, boot, disk, and `tack` failures | `nixos/` flake and NixOS hosts (`x1`) | `nix`, `nixos-rebuild`, `nixos-option`, `systemctl`, `journalctl`, `nh`, `tack`, NixOS live ISO (boot recovery) | 2026-12-28 |
 
 ## Prerequisites
 
@@ -69,20 +69,44 @@
 
 ### Diagnose build errors
 
-1. Read the full log of a failing derivation:
+1. Isolate the single leaf failure first. In `nh` output, ignore interleaved lines from parallel derivations and cascading `Reason: 1 dependency failed` errors. Find the leaf `⚠ <pkg> failed with exit code 1` and trace down the dependency graph to see which package in `nixos/modules/` pulled it in. When `nh`'s graph is not available, trace the build dependency chain directly:
+
+   ```sh
+   nix why-depends --derivation /nix/store/<target>.drv /nix/store/<failing>.drv
+   ```
+
+2. Read the full log of the failing derivation and inspect its inputs (source revision and library versions):
 
    ```sh
    nix log /nix/store/<hash>-<name>.drv
+   nix derivation show /nix/store/<hash>-<name>.drv | grep -E '<lib-or-dep>|source'
    ```
 
-2. Stream build logs live or keep the failed build directory in `/tmp` for inspection (from `~/homelab`):
+   Check why the package built locally instead of fetching from `cache.nixos.org` or a configured Cachix cache. Unexpected local builds of normally cached packages typically come from a `nixpkgs-unstable` bump whose Hydra build also failed, or from a `follows` override that mismatched an upstream flake's expected `nixpkgs` / C library version.
+
+3. Check the build plan cheaply before retrying a full switch (from `~/homelab`):
+
+   ```sh
+   nix build --dry-run ./nixos#packages.x86_64-linux.tools
+   nixos-rebuild dry-build --flake ./nixos#x1
+   ```
+
+   Inspect the `these N derivations will be built:` list to confirm your fix eliminates unintended local compiles.
+
+4. Stream build logs live or keep the failed build directory in `/tmp` for inspection (from `~/homelab`):
 
    ```sh
    nixos-rebuild build --flake ./nixos#x1 -L
    nixos-rebuild build --flake ./nixos#x1 --keep-failed
    ```
 
-3. For a `hash mismatch in fixed-output derivation` error:
+5. Resolve a broken or uncached upstream build using the lightest change that fixes the root cause:
+   - **Revert or hold a fresh bump:** run `tack undo` from `~/homelab/nixos` or `git checkout -- nixos/.tack` from `~/homelab` (see [Manage NixOS flake inputs with tack](./manage-flake-inputs.md)).
+   - **Pin upstream without `nixpkgs` `follows`:** if upstream publishes a flake with its own binary cache (such as `devenv` on `devenv.cachix.org` or `luciole` on `noctalia.cachix.org`), pin it in `nixos/.tack/pins.toml` without a `nixpkgs` `follows` override — or remove an existing `follows` that busted its cache.
+   - **Switch the package's source input:** take just that package from stable `nixpkgs` instead of `nixpkgs-unstable`, or omit it temporarily until upstream fixes it.
+   - **Override or overlay (last resort):** use a scoped `.override` / `.overrideAttrs` at the usage site (or an overlay only when multiple modules consume the package) when a custom patch is genuinely needed. Avoid overriding low-level libraries globally.
+
+6. For a `hash mismatch in fixed-output derivation` error:
    - For a direct `fetchurl` package (`nixos/modules/pkgs/crib.nix`), verify the upstream file and update `hash` with the reported `got:` value.
    - For a `tack` `fixed` pin (`helium`, `grok-bot`), upstream replaced the artifact behind the same tag or URL; inspect upstream and re-lock with `cd ~/homelab/nixos && tack update <name>`.
 
