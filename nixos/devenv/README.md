@@ -48,7 +48,7 @@ So the file says where a package comes from:
 
 - `git`, `pkgs.git` or a bare name in `environment.systemPackages = with pkgs; [ ... ]`: stable.
 - Anything in the `tools` list in `modules/tools.nix`: unstable, because its `perSystem` builds the package from
-  `pkgsUnstable`.
+  `pkgsUnstable`, except `devenv`, which is pinned directly from `github:cachix/devenv` (`inputs.apps.devenv`, no `nixpkgs` `follows`) so it downloads prebuilt from `devenv.cachix.org`.
 - To take one more package from unstable on x1 only, take it from the input in that feature's module:
 
   ```nix

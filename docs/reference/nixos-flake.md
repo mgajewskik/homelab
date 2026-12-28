@@ -34,7 +34,7 @@ Inputs are managed by [tack](https://docs.manic.systems/tack) rather than `flake
 
 ### Pins Inventory
 
-All 13 pins declared in `nixos/.tack/pins.toml` (11 flake inputs and 2 `fixed` upstream binary downloads), organized into three update-cadence groups (`system`, `apps`, `fast`):
+All 14 pins declared in `nixos/.tack/pins.toml` (12 flake inputs and 2 `fixed` upstream binary downloads), organized into three update-cadence groups (`system`, `apps`, `fast`):
 
 | Pin | Group | Type | Source / Tracking | `follows` | `unpack` | Consumed by |
 |---|---|---|---|---|---|---|
@@ -43,6 +43,7 @@ All 13 pins declared in `nixos/.tack/pins.toml` (11 flake inputs and 2 `fixed` u
 | `disko` | `system` | `flake` | `github:nix-community/disko`, `tag = "v{version}"` | `nixpkgs = "nixpkgs"` | — | `modules/hosts/x1/configuration.nix`, `disko.nix` |
 | `flake-parts` | `system` | `flake` | `github:hercules-ci/flake-parts` (default branch) | `nixpkgs-lib = "nixpkgs"` | — | `flake.nix`, `modules/flake-parts.nix` |
 | `import-tree` | `system` | `flake` | `github:vic/import-tree`, `tag = "v{version}"` | — | — | `flake.nix` (auto-imports `modules/`) |
+| `devenv` | `apps` | `flake` | `github:cachix/devenv`, `tag = "v{version}"` | — | — | `modules/tools.nix` (`packages.<system>.devenv`) |
 | `rex` | `apps` | `flake` | `https://pkgs.superlogical.com/rex/nix/stable.tar.gz` (channel tarball locked to immutable release URL) | `nixpkgs = "nixpkgs"` | — | `modules/rex.nix` (`nixosModules.default`) |
 | `vortix` | `apps` | `flake` | `github:Harry-kp/vortix`, `tag = "v{version}"` | `nixpkgs = "nixpkgs"` | — | `modules/cli.nix` (`packages.<system>.vortix`) |
 | `voxtype` | `apps` | `flake` | `github:peteonrails/voxtype`, `tag = "v{version}"` | `nixpkgs = "nixpkgs"` | — | `modules/apps.nix` (`packages.<system>.onnx`) |
@@ -86,7 +87,7 @@ Each file publishes a deferred NixOS module under `flake.modules.nixos.<name>`:
 | `modules/printing.nix` | `printing` | CUPS with `cups-brother-dcpt720dw`; declarative default printer `brother` via `hardware.printers`; Avahi (`nssmdns4 = true`, `openFirewall = true`). |
 | `modules/rex.nix` | `rex` | Imports `inputs.rex.nixosModules.default`; runs `services.rex` as `config.my.user` (`socketMode = "0600"`) with built-in Tailscale (`hostname = "rex-${config.networking.hostName}"`), installs `rex` + `xterm-rex` terminfo + SSH terminfo guard, sets `REX_RUNTIME_DIR = "/run/rex"`, and restores `XDG_RUNTIME_DIR` to `/run/user/<uid>` in spawned shells. |
 | `modules/syncthing.nix` | `syncthing` | Installs Syncthing user unit via `systemd.packages` and enables `systemd.user.services.syncthing` under `default.target` (starts at boot because `modules/user.nix` sets `linger = true`). |
-| `modules/tools.nix` | `tools` | `perSystem.packages.tools`: `dotfiles-tools` `buildEnv` of 41 packages from `nixpkgs-unstable` (`allowUnfree = true`), including `mise`, `chezmoi`, `tmux`, `starship`, `fzf`, `zoxide`, `eza`, `bat` + `bat-extras`, `ripgrep`, `fd`, `dust`, `yazi-unwrapped`, `difftastic`, `neovim`, `tree-sitter`, `k9s`, `kubectl`, `awscli2`, `uv`, `ty`, `procs`, `gh`, `go`, `python3`, `nodejs`, `lazyssh`, `lazygit`, `lazyjournal`, `herdr`, `claude-code`, `antigravity-cli`, `pi-coding-agent`, wrapped `agent-browser` (unsets `LD_LIBRARY_PATH`), `rtk`, `devenv`. `flake.modules.nixos.tools` installs `packages.tools` and `packages.crib`. |
+| `modules/tools.nix` | `tools` | `perSystem.packages.tools`: `dotfiles-tools` `buildEnv` of 40 packages from `nixpkgs-unstable` (`allowUnfree = true`), including `mise`, `chezmoi`, `tmux`, `starship`, `fzf`, `zoxide`, `eza`, `bat` + `bat-extras`, `ripgrep`, `fd`, `dust`, `yazi-unwrapped`, `difftastic`, `neovim`, `tree-sitter`, `k9s`, `kubectl`, `awscli2`, `uv`, `ty`, `procs`, `gh`, `go`, `python3`, `nodejs`, `lazyssh`, `lazygit`, `lazyjournal`, `herdr`, `claude-code`, `antigravity-cli`, `pi-coding-agent`, wrapped `agent-browser` (unsets `LD_LIBRARY_PATH`), `rtk`, plus `inputs.devenv.packages.<system>.devenv`. `flake.modules.nixos.tools` installs `packages.tools` and `packages.crib`. |
 | `modules/user.nix` | `user` | Declares `options.my.user` (`lib.types.nonEmptyStr`, default `"mgajewskik"`); creates normal user in `wheel` with `shell = pkgs.zsh` and `linger = true` (starts the user systemd manager at boot so `default.target` user services such as `syncthing` run before login); enables `programs.zsh`. |
 
 ### Host Modules (`modules/hosts/x1/`)

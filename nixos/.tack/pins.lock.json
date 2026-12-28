@@ -1,5 +1,6 @@
 {
   "$declared": {
+    "devenv": "github:cachix/devenv",
     "disko": "github:nix-community/disko",
     "flake-parts": "github:hercules-ci/flake-parts",
     "grok-bot": "https://downloads.cursor.com/grokbot/stable/{commit}/linux/x64/grok-bot_{version}_amd64.deb",
@@ -13,6 +14,17 @@
     "tack": "github:manic-systems/tack",
     "vortix": "github:Harry-kp/vortix",
     "voxtype": "github:peteonrails/voxtype"
+  },
+  "devenv": {
+    "type": "github",
+    "owner": "cachix",
+    "repo": "devenv",
+    "rev": "b904dcb51fe48c30db250038241507f60752f222",
+    "narHash": "sha256-MCSbrGsgWXod/Qzk4v5tYO/fev1d5OcEGZ2vzVAvMfQ=",
+    "lastModified": 1790274448,
+    "public": true,
+    "tag": "v2.4.0",
+    "version": "2.4.0"
   },
   "disko": {
     "type": "github",

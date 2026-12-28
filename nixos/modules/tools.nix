@@ -20,49 +20,52 @@
     {
       packages.tools = pkgsUnstable.buildEnv {
         name = "dotfiles-tools";
-        paths = with pkgsUnstable; [
-          mise
-          chezmoi
-          tmux
-          usage
-          starship
-          fzf
-          zoxide
-          eza
-          bat
-          bat-extras.batman
-          bat-extras.batdiff
-          bat-extras.batgrep
-          bat-extras.batpipe
-          bat-extras.batwatch
-          ripgrep
-          fd
-          dust
-          yazi-unwrapped
-          difftastic
-          neovim
-          tree-sitter
-          k9s
-          kubectl
-          awscli2
-          uv
-          ty
-          procs
-          gh
-          go
-          python3
-          nodejs
-          lazyssh
-          lazygit
-          lazyjournal
-          herdr
-          claude-code
-          antigravity-cli
-          pi-coding-agent
-          agent-browser
-          rtk
-          devenv
-        ];
+        paths =
+          (with pkgsUnstable; [
+            mise
+            chezmoi
+            tmux
+            usage
+            starship
+            fzf
+            zoxide
+            eza
+            bat
+            bat-extras.batman
+            bat-extras.batdiff
+            bat-extras.batgrep
+            bat-extras.batpipe
+            bat-extras.batwatch
+            ripgrep
+            fd
+            dust
+            yazi-unwrapped
+            difftastic
+            neovim
+            tree-sitter
+            k9s
+            kubectl
+            awscli2
+            uv
+            ty
+            procs
+            gh
+            go
+            python3
+            nodejs
+            lazyssh
+            lazygit
+            lazyjournal
+            herdr
+            claude-code
+            antigravity-cli
+            pi-coding-agent
+            agent-browser
+            rtk
+          ])
+          ++ [
+            inputs.devenv.packages.${system}.devenv
+          ];
       };
     };
 

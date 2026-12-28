@@ -81,6 +81,12 @@ nixpkgs = "nixpkgs"
 [inputs.system.nixpkgs]
 url = "github:NixOS/nixpkgs/nixos-26.05"
 
+# Omit nixpkgs follows: overriding devenv's nixpkgs misses devenv.cachix.org
+# and builds its bundled Nix against an untested libgit2/nixpkgs revision.
+[inputs.apps.devenv]
+url = "github:cachix/devenv"
+tag = "v{version}"
+
 # Omit nixpkgs follows: overriding luciole's nixpkgs misses noctalia.cachix.org
 # and forces local gdk-pixbuf/librsvg builds until luciole is in nixpkgs.
 [inputs.apps.luciole]
