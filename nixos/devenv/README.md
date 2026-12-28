@@ -90,7 +90,7 @@ not in nixpkgs, so [`../modules/pkgs/crib.nix`](../modules/pkgs/crib.nix) instal
 it, as the mise config does. When I add a tool to one list, I add it to the other. crib's version is pinned in `crib.nix`:
 for a new release, change `version`, set `hash = "";`, rebuild, and copy the hash from the error.
 
-**Updating.** `cd ~/homelab/nixos && tack update nixpkgs-unstable` bumps only the unstable tools,
+**Updating.** `cd ~/homelab/nixos && tack update fast` (or `tack update nixpkgs-unstable`) bumps the fast-moving unstable tools and vendor apps,
 then `nh os switch` (or `sudo nixos-rebuild switch --flake ~/homelab/nixos#x1`). nixos-unstable trails
 upstream releases; for a release from this morning, a project's `mise.toml` still works.
 

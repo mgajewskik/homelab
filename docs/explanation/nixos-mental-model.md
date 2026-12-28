@@ -84,7 +84,7 @@ Rebuilding `x1` passes through four distinct stages. Knowing which stage failed 
 ### Stage 1: Inputs (`.tack/`)
 
 ```text
-  nixos/.tack/pins.toml        declares 14 pins:
+  nixos/.tack/pins.toml        declares 14 pins across 3 groups (system, apps, fast):
                                  11 flake inputs (nixpkgs, nixpkgs-unstable,
                                    flake-parts, import-tree, luciole,
                                    nixos-hardware, disko, rex, voxtype, vortix,

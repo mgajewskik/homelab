@@ -55,84 +55,82 @@
 #                   also be used in the url
 #   tags_from       fixed-only repo url or http(s) page to read tag's tags from, for an
 #                   asset that isn't a release download
-[inputs]
-
-[inputs.disko]
+[inputs.system.disko]
 url = "github:nix-community/disko"
 tag = "v{version}"
 
-[inputs.disko.follows]
+[inputs.system.disko.follows]
 nixpkgs = "nixpkgs"
 
-[inputs.flake-parts]
+[inputs.system.flake-parts]
 url = "github:hercules-ci/flake-parts"
 
-[inputs.flake-parts.follows]
+[inputs.system.flake-parts.follows]
 nixpkgs-lib = "nixpkgs"
 
-[inputs.import-tree]
+[inputs.system.import-tree]
 url = "github:vic/import-tree"
 tag = "v{version}"
 
-# Omit nixpkgs follows: overriding luciole's nixpkgs misses noctalia.cachix.org
-# and forces local gdk-pixbuf/librsvg builds until luciole is in nixpkgs.
-[inputs.luciole]
-url = "github:noctalia-dev/luciole/cachix"
-
-[inputs.nixos-hardware]
+[inputs.system.nixos-hardware]
 url = "github:NixOS/nixos-hardware"
 
-[inputs.nixos-hardware.follows]
+[inputs.system.nixos-hardware.follows]
 nixpkgs = "nixpkgs"
 
-[inputs.nixpkgs]
+[inputs.system.nixpkgs]
 url = "github:NixOS/nixpkgs/nixos-26.05"
 
-[inputs.nixpkgs-unstable]
-url = "github:NixOS/nixpkgs/nixos-unstable"
+# Omit nixpkgs follows: overriding luciole's nixpkgs misses noctalia.cachix.org
+# and forces local gdk-pixbuf/librsvg builds until luciole is in nixpkgs.
+[inputs.apps.luciole]
+url = "github:noctalia-dev/luciole/cachix"
 
-[inputs.rex]
+[inputs.apps.rex]
 url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
 
-[inputs.rex.follows]
+[inputs.apps.rex.follows]
 nixpkgs = "nixpkgs"
 
-[inputs.vortix]
-url = "github:Harry-kp/vortix"
-tag = "v{version}"
-
-[inputs.vortix.follows]
-nixpkgs = "nixpkgs"
-
-[inputs.voxtype]
-url = "github:peteonrails/voxtype"
-tag = "v{version}"
-
-[inputs.voxtype.follows]
-nixpkgs = "nixpkgs"
-
-[inputs.tack]
+[inputs.apps.tack]
 url = "github:manic-systems/tack"
 tag = "v{version}"
 
-[inputs.tack.follows]
+[inputs.apps.tack.follows]
 nixpkgs = "nixpkgs-unstable"
 
-[inputs.helium]
+[inputs.apps.vortix]
+url = "github:Harry-kp/vortix"
+tag = "v{version}"
+
+[inputs.apps.vortix.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.apps.voxtype]
+url = "github:peteonrails/voxtype"
+tag = "v{version}"
+
+[inputs.apps.voxtype.follows]
+nixpkgs = "nixpkgs"
+
+[inputs.fast.nixpkgs-unstable]
+url = "github:NixOS/nixpkgs/nixos-unstable"
+
+[inputs.fast.helium]
 url = "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64_linux.tar.xz"
 type = "fixed"
 unpack = "tarball"
 tag = "helium-{version}-x86_64_linux.tar.xz"
 tags_from = "https://api.github.com/repos/imputnet/helium-linux/releases/latest"
 
-[inputs.claude-desktop]
+[inputs.fast.claude-desktop]
 url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/{tag}"
 type = "fixed"
 unpack = "file"
 tag = "claude-desktop_{version}_amd64.deb"
 tags_from = "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-amd64/Packages"
 
-[inputs.grok-bot]
+[inputs.fast.grok-bot]
 url = "https://downloads.cursor.com/grokbot/stable/{commit}/linux/x64/grok-bot_{version}_amd64.deb"
 type = "fixed"
 unpack = "file"

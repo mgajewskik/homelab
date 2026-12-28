@@ -4,7 +4,7 @@
 
 | Outcome | Target | Tools / Access | Updated |
 |---|---|---|---|
-| Preview, update, pin, add, or roll back `nixos/` inputs and update agent containers | `nixos/.tack/` and `nixos/devenv/.box/` | `tack`, `git`, `gh` (optional token), `mise`, `nh` or `nixos-rebuild`, `nix` | 2026-12-01 |
+| Preview, update, pin, add, or roll back `nixos/` inputs and update agent containers | `nixos/.tack/` and `nixos/devenv/.box/` | `tack`, `git`, `gh` (optional token), `mise`, `nh` or `nixos-rebuild`, `nix` | 2026-12-28 |
 
 ## Prerequisites
 
@@ -33,20 +33,33 @@ From `~/homelab/nixos`, inspect available updates without modifying `.tack/`:
 
 ```sh
 tack look
+tack look fast
+tack look --exclude system
 tack look -v nixpkgs
 ```
 
 Status meanings: `ahead` indicates fast-forward commits, `diverged` indicates rewritten or split history, and `unverified` indicates commit comparison was skipped (typically missing a GitHub token). `fixed` pins compare release tags without downloading artifacts.
 
-### Update all inputs or a single input
+### Update all inputs, a group, or a single input
 
-1. From `~/homelab/nixos`, update every unfrozen pin:
+Pins in `nixos/.tack/pins.toml` are organized into three update-cadence groups (`system`, `apps`, and `fast`; see [NixOS flake reference](../reference/nixos-flake.md#pins-inventory)).
+
+1. From `~/homelab/nixos`, update a single group (the usual day-to-day path for fast-moving tools and vendor apps):
+
+   ```sh
+   tack update fast
+   tack update apps
+   tack update system
+   ```
+
+2. Or update every unfrozen pin, or exclude a slow group:
 
    ```sh
    tack update
+   tack update --exclude system
    ```
 
-2. Or update a single input (works for system channels, unstable tools, and vendor `fixed` pins):
+3. Or update a single input (works for system channels, unstable tools, and vendor `fixed` pins):
 
    ```sh
    tack update nixpkgs
@@ -54,13 +67,13 @@ Status meanings: `ahead` indicates fast-forward commits, `diverged` indicates re
    tack update helium
    ```
 
-3. Inspect the lock diff from `~/homelab/nixos`:
+4. Inspect the lock diff from `~/homelab/nixos`:
 
    ```sh
    git diff .tack/pins.lock.json
    ```
 
-4. From the repository root (`~/homelab`), validate statically, then switch on `x1` (see [Operate a NixOS host](./operate-nixos-host.md)):
+5. From the repository root (`~/homelab`), validate statically, then switch on `x1` (see [Operate a NixOS host](./operate-nixos-host.md)):
 
    ```sh
    mise run checks
@@ -91,23 +104,25 @@ Status meanings: `ahead` indicates fast-forward commits, `diverged` indicates re
 
 If you already switched the host, roll back the running generation too (see [Operate a NixOS host](./operate-nixos-host.md)) so the host and `.tack/` match.
 
-### Hold an input back
+### Hold an input or group back
 
-1. Freeze a pin so plain `tack update` skips it (from `~/homelab/nixos`):
+1. Freeze a pin or an entire group so plain `tack update` skips it (from `~/homelab/nixos`):
 
    ```sh
    tack freeze nixpkgs-unstable
+   tack freeze system
    ```
 
-   This writes `frozen = "<commit>"` to `nixos/.tack/pins.toml` so the hold persists in Git.
+   This writes `frozen = "<commit>"` (or `frozen = true` for `fixed` pins) to `nixos/.tack/pins.toml` so the hold persists in Git.
 
-2. To move a frozen pin deliberately, name it explicitly (`tack update nixpkgs-unstable`), or remove the hold:
+2. To move a frozen pin or group deliberately, name it explicitly (`tack update system`), or remove the hold:
 
    ```sh
    tack unfreeze nixpkgs-unstable
+   tack unfreeze system
    ```
 
-3. Alternatively, pin an exact commit with `?rev=<sha>` in `url` inside `nixos/.tack/pins.toml`, or update selectively with `tack update <pin>` or `tack update --exclude <pin>`.
+3. Alternatively, pin an exact commit with `?rev=<sha>` in `url` inside `nixos/.tack/pins.toml`, or update selectively with `tack update <pin-or-group>` or `tack update --exclude <pin-or-group>`.
 
 ### Add or remove an input
 
@@ -136,7 +151,7 @@ If you already switched the host, roll back the running generation too (see [Ope
 1. For a flake or Git repo that publishes version tags (like `disko`, `import-tree`, `vortix`, `voxtype`, and `tack`), omit the branch from `url` and add a `tag` template in `nixos/.tack/pins.toml`:
 
    ```toml
-   [inputs.voxtype]
+   [inputs.apps.voxtype]
    url = "github:peteonrails/voxtype"
    tag = "v{version}"
    ```
@@ -144,7 +159,7 @@ If you already switched the host, roll back the running generation too (see [Ope
 2. For a `type = "fixed"` vendor download whose versions come from a release API, apt index, or JSON feed (like `helium`, `claude-desktop`, and `grok-bot`), set `unpack` (`"tarball"` or `"file"`), `tag`, and `tags_from`:
 
    ```toml
-   [inputs.helium]
+   [inputs.fast.helium]
    url = "https://github.com/imputnet/helium-linux/releases/download/{version}/helium-{version}-x86_64_linux.tar.xz"
    type = "fixed"
    unpack = "tarball"
@@ -163,7 +178,7 @@ If you already switched the host, roll back the running generation too (see [Ope
 1. Edit `nixos/.tack/pins.toml` to point `nixpkgs` at the new release branch (for example `nixos-26.05` to `nixos-26.11`):
 
    ```toml
-   [inputs.nixpkgs]
+   [inputs.system.nixpkgs]
    url = "github:NixOS/nixpkgs/nixos-26.11"
    ```
 

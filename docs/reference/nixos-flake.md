@@ -34,26 +34,26 @@ Inputs are managed by [tack](https://docs.manic.systems/tack) rather than `flake
 
 ### Pins Inventory
 
-All 14 pins declared in `nixos/.tack/pins.toml` (11 flake inputs and 3 `fixed` upstream binary downloads):
+All 14 pins declared in `nixos/.tack/pins.toml` (11 flake inputs and 3 `fixed` upstream binary downloads), organized into three update-cadence groups (`system`, `apps`, `fast`):
 
-| Pin | Type | Source / Tracking | `follows` | `unpack` | Consumed by |
-|---|---|---|---|---|---|
-| `nixpkgs` | `flake` | `github:NixOS/nixpkgs/nixos-26.05` (branch) | — | — | System `pkgs` for `x1`; re-exported as `flake.nixpkgs` |
-| `nixpkgs-unstable` | `flake` | `github:NixOS/nixpkgs/nixos-unstable` (branch) | — | — | `modules/tools.nix` (`packages.tools`) and `tack` pin |
-| `rex` | `flake` | `https://pkgs.superlogical.com/rex/nix/stable.tar.gz` (channel tarball locked to immutable release URL) | `nixpkgs = "nixpkgs"` | — | `modules/rex.nix` (`nixosModules.default`) |
-| `flake-parts` | `flake` | `github:hercules-ci/flake-parts` (default branch) | `nixpkgs-lib = "nixpkgs"` | — | `flake.nix`, `modules/flake-parts.nix` |
-| `import-tree` | `flake` | `github:vic/import-tree`, `tag = "v{version}"` | — | — | `flake.nix` (auto-imports `modules/`) |
-| `luciole` | `flake` | `github:noctalia-dev/luciole/cachix` (branch) | — | — | `modules/apps.nix` (`nixosModules.default`) |
-| `nixos-hardware` | `flake` | `github:NixOS/nixos-hardware` (default branch) | `nixpkgs = "nixpkgs"` | — | `modules/hosts/x1/configuration.nix` (`lenovo-thinkpad-x1-extreme`) |
-| `disko` | `flake` | `github:nix-community/disko`, `tag = "v{version}"` | `nixpkgs = "nixpkgs"` | — | `modules/hosts/x1/configuration.nix`, `disko.nix` |
-| `vortix` | `flake` | `github:Harry-kp/vortix`, `tag = "v{version}"` | `nixpkgs = "nixpkgs"` | — | `modules/cli.nix` (`packages.<system>.vortix`) |
-| `voxtype` | `flake` | `github:peteonrails/voxtype`, `tag = "v{version}"` | `nixpkgs = "nixpkgs"` | — | `modules/apps.nix` (`packages.<system>.onnx`) |
-| `tack` | `flake` | `github:manic-systems/tack`, `tag = "v{version}"` | `nixpkgs = "nixpkgs-unstable"` | — | `modules/cli.nix` (`programs.tack.package`) |
-| `helium` | `fixed` | GitHub release tarball (`imputnet/helium-linux`), `tag = "helium-{version}-x86_64_linux.tar.xz"`, `tags_from` GitHub `releases/latest` API | — | `tarball` | `modules/pkgs/helium.nix` |
-| `claude-desktop` | `fixed` | Anthropic apt pool `.deb`, `tag = "claude-desktop_{version}_amd64.deb"`, `tags_from` apt `Packages` index | — | `file` | `modules/pkgs/claude-desktop.nix` |
-| `grok-bot` | `fixed` | Cursor download `.deb`, `tag = "stable/{commit}/linux/x64/grok-bot_{version}_amd64.deb"`, `tags_from` Cursor download API | — | `file` | `modules/pkgs/grok-bot.nix` |
+| Pin | Group | Type | Source / Tracking | `follows` | `unpack` | Consumed by |
+|---|---|---|---|---|---|---|
+| `nixpkgs` | `system` | `flake` | `github:NixOS/nixpkgs/nixos-26.05` (branch) | — | — | System `pkgs` for `x1`; re-exported as `flake.nixpkgs` |
+| `nixos-hardware` | `system` | `flake` | `github:NixOS/nixos-hardware` (default branch) | `nixpkgs = "nixpkgs"` | — | `modules/hosts/x1/configuration.nix` (`lenovo-thinkpad-x1-extreme`) |
+| `disko` | `system` | `flake` | `github:nix-community/disko`, `tag = "v{version}"` | `nixpkgs = "nixpkgs"` | — | `modules/hosts/x1/configuration.nix`, `disko.nix` |
+| `flake-parts` | `system` | `flake` | `github:hercules-ci/flake-parts` (default branch) | `nixpkgs-lib = "nixpkgs"` | — | `flake.nix`, `modules/flake-parts.nix` |
+| `import-tree` | `system` | `flake` | `github:vic/import-tree`, `tag = "v{version}"` | — | — | `flake.nix` (auto-imports `modules/`) |
+| `rex` | `apps` | `flake` | `https://pkgs.superlogical.com/rex/nix/stable.tar.gz` (channel tarball locked to immutable release URL) | `nixpkgs = "nixpkgs"` | — | `modules/rex.nix` (`nixosModules.default`) |
+| `vortix` | `apps` | `flake` | `github:Harry-kp/vortix`, `tag = "v{version}"` | `nixpkgs = "nixpkgs"` | — | `modules/cli.nix` (`packages.<system>.vortix`) |
+| `voxtype` | `apps` | `flake` | `github:peteonrails/voxtype`, `tag = "v{version}"` | `nixpkgs = "nixpkgs"` | — | `modules/apps.nix` (`packages.<system>.onnx`) |
+| `luciole` | `apps` | `flake` | `github:noctalia-dev/luciole/cachix` (branch) | — | — | `modules/apps.nix` (`nixosModules.default`) |
+| `tack` | `apps` | `flake` | `github:manic-systems/tack`, `tag = "v{version}"` | `nixpkgs = "nixpkgs-unstable"` | — | `modules/cli.nix` (`programs.tack.package`) |
+| `nixpkgs-unstable` | `fast` | `flake` | `github:NixOS/nixpkgs/nixos-unstable` (branch) | — | — | `modules/tools.nix` (`packages.tools`) and `tack` pin |
+| `helium` | `fast` | `fixed` | GitHub release tarball (`imputnet/helium-linux`), `tag = "helium-{version}-x86_64_linux.tar.xz"`, `tags_from` GitHub `releases/latest` API | — | `tarball` | `modules/pkgs/helium.nix` |
+| `claude-desktop` | `fast` | `fixed` | Anthropic apt pool `.deb`, `tag = "claude-desktop_{version}_amd64.deb"`, `tags_from` apt `Packages` index | — | `file` | `modules/pkgs/claude-desktop.nix` |
+| `grok-bot` | `fast` | `fixed` | Cursor download `.deb`, `tag = "stable/{commit}/linux/x64/grok-bot_{version}_amd64.deb"`, `tags_from` Cursor download API | — | `file` | `modules/pkgs/grok-bot.nix` |
 
-For `fixed` pins, `inputs.<name>` evaluates to the fetched store path and `inputs._meta.<name>.version` holds the version matched by `tag`.
+For `fixed` pins, `inputs.<name>` evaluates to the fetched store path and `inputs._meta.<name>.version` holds the version matched by `tag`. Grouped pins flatten to top-level `inputs.<name>` and record their group in `inputs._meta.<name>.group`.
 
 ## Directory and Module Inventory
 

@@ -193,11 +193,11 @@ Standard Nix flakes declare `inputs` in `flake.nix` and lock them in `flake.lock
 
 | Aspect | Native Nix flakes | With `tack` in `nixos/` |
 | --- | --- | --- |
-| Input declarations | `inputs.<name>.url` in `flake.nix` | `[inputs.<name>]` in `.tack/pins.toml` |
+| Input declarations | `inputs.<name>.url` in `flake.nix` | `[inputs.<group>.<name>]` in `.tack/pins.toml` (`system`, `apps`, `fast`) |
 | Lock file | `flake.lock` | `.tack/pins.lock.json` (`flake.lock` remains empty) |
-| Input deduplication | `inputs.<name>.inputs.*.follows` | `[inputs.<name>.follows]` in `.tack/pins.toml` |
+| Input deduplication | `inputs.<name>.inputs.*.follows` | `[inputs.<group>.<name>.follows]` in `.tack/pins.toml` |
 | Release tag tracking | Manual URL edits | `tag = "v{version}"` templates |
-| Preview / hold / undo | Manual diffing and Git | `tack look`, `tack freeze`, `tack undo` |
+| Cadence / preview / hold / undo | Manual diffing and Git | `tack look <group>`, `tack update <group>`, `tack freeze <group>`, `tack undo` |
 | Vendor binary downloads | Separate `fetchurl` hashes in `.nix` files | `type = "fixed"` pins locked in `.tack/pins.lock.json` |
 
 ### How `flake.nix` bridges `tack` and `flake-parts`
