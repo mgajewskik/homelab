@@ -84,18 +84,17 @@ Rebuilding `x1` passes through four distinct stages. Knowing which stage failed 
 ### Stage 1: Inputs (`.tack/`)
 
 ```text
-  nixos/.tack/pins.toml        declares 14 pins across 3 groups (system, apps, fast):
+  nixos/.tack/pins.toml        declares 13 pins across 3 groups (system, apps, fast):
                                  11 flake inputs (nixpkgs, nixpkgs-unstable,
                                    flake-parts, import-tree, luciole,
                                    nixos-hardware, disko, rex, voxtype, vortix,
                                    tack)
-                                 3 fixed vendor pins (helium, claude-desktop,
-                                   grok-bot)
+                                 2 fixed vendor pins (helium, grok-bot)
   nixos/.tack/pins.lock.json   locks each pin to an exact commit/hash or version/sha256
   nixos/.tack/default.nix      resolver imported by flake.nix
 ```
 
-`nixos/flake.nix` declares no native flake `inputs`, and `nixos/flake.lock` stays empty. Instead, `flake.nix` imports `./.tack`, which reads `.tack/pins.lock.json` and exposes all 14 pins. Until `tack update` rewrites `.tack/pins.lock.json`, every rebuild evaluates the exact same upstream revisions and vendor artifacts. See [Dendritic Flake Architecture](./dendritic-flake-architecture.md) for how `tack` and `flake-parts` connect, and [Manage Flake Inputs](../how-to/manage-flake-inputs.md) for updating pins.
+`nixos/flake.nix` declares no native flake `inputs`, and `nixos/flake.lock` stays empty. Instead, `flake.nix` imports `./.tack`, which reads `.tack/pins.lock.json` and exposes all 13 pins. Until `tack update` rewrites `.tack/pins.lock.json`, every rebuild evaluates the exact same upstream revisions and vendor artifacts. See [Dendritic Flake Architecture](./dendritic-flake-architecture.md) for how `tack` and `flake-parts` connect, and [Manage Flake Inputs](../how-to/manage-flake-inputs.md) for updating pins.
 
 ### Stage 2: Evaluation
 
@@ -192,7 +191,7 @@ This flake uses three distinct mechanisms, each for a different scope:
 
 - **`programs.nix-ld` (`nixos/modules/cli.nix`) — global, lightweight dynamic loader.** Replaces the stub at `/lib64/ld-linux-x86-64.so.2` with `nix-ld`, which reads `NIX_LD` (the real glibc dynamic linker) and `NIX_LD_LIBRARY_PATH` (`/run/current-system/sw/share/nix-ld/lib`) to satisfy common shared libraries (`zlib`, `libstdc++`, `openssl`, `curl`, etc.). It handles most CLI binaries and language servers; extra libraries can be added to `programs.nix-ld.libraries` when a binary needs them.
 - **`services.envfs` (`nixos/modules/cli.nix`) — executable path virtualization.** Mounts a FUSE filesystem on `/bin` and `/usr/bin` that resolves paths like `/bin/bash` or `/usr/bin/python3` to whatever executable is currently on the calling process's `PATH`. Scripts with hardcoded shebangs and Makefiles keep working. `envfs` covers executables only; `/usr/lib` and `/usr/share` remain absent.
-- **`buildFHSEnv` (`nixos/modules/pkgs/{helium,claude-desktop,grok-bot}.nix`) — per-app FHS sandbox.** Launches a single prebuilt GUI application (Electron or Chromium) inside a `bubblewrap` namespace with a private, complete `/usr` and `/lib` assembled from `nixpkgs`. Where `nix-ld` is global and minimal, `buildFHSEnv` is isolated per app and provides full graphical and desktop library trees without polluting the host.
+- **`buildFHSEnv` (`nixos/modules/pkgs/{helium,grok-bot}.nix`) — per-app FHS sandbox.** Launches a single prebuilt GUI application (Electron or Chromium) inside a `bubblewrap` namespace with a private, complete `/usr` and `/lib` assembled from `nixpkgs`. Where `nix-ld` is global and minimal, `buildFHSEnv` is isolated per app and provides full graphical and desktop library trees without polluting the host.
 
 ## The module system
 

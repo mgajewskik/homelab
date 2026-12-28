@@ -123,13 +123,6 @@ unpack = "tarball"
 tag = "helium-{version}-x86_64_linux.tar.xz"
 tags_from = "https://api.github.com/repos/imputnet/helium-linux/releases/latest"
 
-[inputs.fast.claude-desktop]
-url = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/{tag}"
-type = "fixed"
-unpack = "file"
-tag = "claude-desktop_{version}_amd64.deb"
-tags_from = "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-amd64/Packages"
-
 [inputs.fast.grok-bot]
 url = "https://downloads.cursor.com/grokbot/stable/{commit}/linux/x64/grok-bot_{version}_amd64.deb"
 type = "fixed"

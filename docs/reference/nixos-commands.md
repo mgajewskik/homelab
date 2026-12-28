@@ -79,7 +79,7 @@ Run inside `~/homelab/nixos` (or pass `TACK_DIR=~/homelab/nixos/.tack`). `nix fl
 | `nix eval --raw nixpkgs#<pkg>.version` | Prints a package's version from pinned `nixpkgs`. |
 | `nix shell nixpkgs#<pkg>` | Opens a subshell with `<pkg>` on `PATH` (`-c <cmd>` runs one command and exits). |
 | `nix run nixpkgs#<pkg> -- <args>` | Runs a package's default executable without installing it. |
-| `nix build ~/homelab/nixos#<pkg>` | Builds one local flake package (`claude-desktop`, `crib`, `grok-bot`, `helium`, `tools`) into `./result`. |
+| `nix build ~/homelab/nixos#<pkg>` | Builds one local flake package (`crib`, `grok-bot`, `helium`, `tools`) into `./result`. |
 | `nh clean all --keep 10 --keep-since 14d --keep-one` | Prunes old generations and runs store GC using the same policy as `nh-clean.timer` (add `--dry` to preview). |
 | `systemctl list-timers nh-clean.timer` | Inspects schedule and last run of the weekly automatic `nh` cleanup timer. |
 | `nix-store --query --requisites /run/current-system` | Lists all store paths in the active system closure (`-qR`). |

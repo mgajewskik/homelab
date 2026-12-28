@@ -4,6 +4,10 @@
     { pkgs, ... }:
     let
       packages = self.packages.${pkgs.stdenv.hostPlatform.system};
+      pkgsUnstable = import inputs.nixpkgs-unstable {
+        inherit (pkgs.stdenv.hostPlatform) system;
+        config.allowUnfree = true;
+      };
     in
     {
       imports = [ inputs.luciole.nixosModules.default ];
@@ -29,7 +33,7 @@
         brave
         google-chrome
         packages.helium
-        packages.claude-desktop
+        pkgsUnstable.antigravity-hub
         packages.grok-bot
         evince
         ristretto

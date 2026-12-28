@@ -61,7 +61,7 @@
         partOf = [ "graphical-session.target" ];
         wantedBy = [ "graphical-session.target" ];
         # NixOS pins every generated unit's PATH to coreutils and friends. vicinae starts apps by the bare names in their
-        # desktop entries (firefox, bitwarden, claude-desktop), so it needs the session PATH from environment.d instead.
+        # desktop entries (firefox, bitwarden, antigravity), so it needs the session PATH from environment.d instead.
         environment.PATH = lib.mkForce null;
         serviceConfig = {
           ExecStart = "${pkgs.vicinae}/bin/vicinae server --replace";

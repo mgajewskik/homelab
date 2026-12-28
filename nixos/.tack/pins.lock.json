@@ -1,6 +1,5 @@
 {
   "$declared": {
-    "claude-desktop": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/{tag}",
     "disko": "github:nix-community/disko",
     "flake-parts": "github:hercules-ci/flake-parts",
     "grok-bot": "https://downloads.cursor.com/grokbot/stable/{commit}/linux/x64/grok-bot_{version}_amd64.deb",
@@ -14,14 +13,6 @@
     "tack": "github:manic-systems/tack",
     "vortix": "github:Harry-kp/vortix",
     "voxtype": "github:peteonrails/voxtype"
-  },
-  "claude-desktop": {
-    "type": "fixed",
-    "url": "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop/claude-desktop_6.28899.6_amd64.deb",
-    "sha256": "sha256-fjgWAdhlcBSWQ9Uum4nCZXWrEvp4iqQf/dTMpbBjjPg=",
-    "unpack": "file",
-    "tag": "claude-desktop_6.28899.6_amd64.deb",
-    "version": "6.28899.6"
   },
   "disko": {
     "type": "github",

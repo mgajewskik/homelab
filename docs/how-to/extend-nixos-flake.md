@@ -161,7 +161,7 @@
 
 Choose between the two patterns used under `nixos/modules/pkgs/`:
 
-1. **Tack `fixed` pin (actively updated vendor apps, as in `helium.nix`, `claude-desktop.nix`, and `grok-bot.nix`):**
+1. **Tack `fixed` pin (actively updated vendor apps, as in `helium.nix` and `grok-bot.nix`):**
    - Add a `type = "fixed"` pin with `url`, `unpack` (`"tarball"` or `"file"`), `tag`, and `tags_from` to `nixos/.tack/pins.toml`, then run `cd ~/homelab/nixos && tack update <name>` (see [Manage NixOS flake inputs with tack](./manage-flake-inputs.md)).
    - Create `nixos/modules/pkgs/<name>.nix` reading `inputs.<name>` and `inputs._meta.<name>.version` inside `perSystem`:
 

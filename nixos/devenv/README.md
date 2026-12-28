@@ -42,7 +42,7 @@ system evaluate, but nothing has been built or run from `main` yet; see [Before 
 | Input              | Branch          | What uses it                                                                               |
 | ------------------ | --------------- | ------------------------------------------------------------------------------------------ |
 | `nixpkgs`          | nixos-26.05     | the whole x1 system: `pkgs` in every module under `../modules`, every `with pkgs; [ ... ]` entry |
-| `nixpkgs-unstable` | nixos-unstable  | `pkgsUnstable` in `../modules/tools.nix`, so everything in the `tools` package                   |
+| `nixpkgs-unstable` | nixos-unstable  | `pkgsUnstable` in `../modules/tools.nix` (`tools` package) and `../modules/apps.nix` (`antigravity-hub`) |
 
 So the file says where a package comes from:
 

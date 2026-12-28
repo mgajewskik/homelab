@@ -84,7 +84,7 @@
 
 3. For a `hash mismatch in fixed-output derivation` error:
    - For a direct `fetchurl` package (`nixos/modules/pkgs/crib.nix`), verify the upstream file and update `hash` with the reported `got:` value.
-   - For a `tack` `fixed` pin (`helium`, `claude-desktop`, `grok-bot`), upstream replaced the artifact behind the same tag or URL; inspect upstream and re-lock with `cd ~/homelab/nixos && tack update <name>`.
+   - For a `tack` `fixed` pin (`helium`, `grok-bot`), upstream replaced the artifact behind the same tag or URL; inspect upstream and re-lock with `cd ~/homelab/nixos && tack update <name>`.
 
 ### Diagnose service and runtime failures
 

@@ -156,7 +156,7 @@ If you already switched the host, roll back the running generation too (see [Ope
    tag = "v{version}"
    ```
 
-2. For a `type = "fixed"` vendor download whose versions come from a release API, apt index, or JSON feed (like `helium`, `claude-desktop`, and `grok-bot`), set `unpack` (`"tarball"` or `"file"`), `tag`, and `tags_from`:
+2. For a `type = "fixed"` vendor download whose versions come from a release API, apt index, or JSON feed (like `helium` and `grok-bot`), set `unpack` (`"tarball"` or `"file"`), `tag`, and `tags_from`:
 
    ```toml
    [inputs.fast.helium]

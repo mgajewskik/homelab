@@ -13,7 +13,7 @@ For architecture rationale, see [Dendritic Flake Architecture](../explanation/de
 | `nixosConfigurations.x1` | NixOS configuration (`x86_64-linux`) | `modules/hosts/x1/configuration.nix` | Evaluates `inputs.nixpkgs.lib.nixosSystem` with `[ self.modules.nixos.x1 ]`. |
 | `modules.nixos.<name>` | Deferred NixOS modules (19 entries) | `modules/*.nix`, `modules/hosts/x1/*.nix` | 18 feature modules plus `x1`, enabled via `inputs.flake-parts.flakeModules.modules`. |
 | `nixpkgs` | Pinned `nixpkgs` input | `modules/flake-parts.nix` | Re-exported `inputs.nixpkgs` so downstream flakes (such as `nixos/devenv/.box/flake.nix`) can consume the same revision without flake `follows`. |
-| `packages.x86_64-linux.*` | 5 derivations | `modules/pkgs/*.nix`, `modules/tools.nix` | `claude-desktop`, `crib`, `grok-bot`, `helium`, and `tools` (`dotfiles-tools`). |
+| `packages.x86_64-linux.*` | 4 derivations | `modules/pkgs/*.nix`, `modules/tools.nix` | `crib`, `grok-bot`, `helium`, and `tools` (`dotfiles-tools`). |
 
 > [!NOTE]
 > `nix flake check --no-build ./nixos` prints `warning: unknown flake output 'nixpkgs'` and `warning: unknown flake output 'modules'`. Both warnings are expected: Nix's built-in output schema does not predefine `flake-parts`'s `modules` namespace or the custom `nixpkgs` re-export.
@@ -34,7 +34,7 @@ Inputs are managed by [tack](https://docs.manic.systems/tack) rather than `flake
 
 ### Pins Inventory
 
-All 14 pins declared in `nixos/.tack/pins.toml` (11 flake inputs and 3 `fixed` upstream binary downloads), organized into three update-cadence groups (`system`, `apps`, `fast`):
+All 13 pins declared in `nixos/.tack/pins.toml` (11 flake inputs and 2 `fixed` upstream binary downloads), organized into three update-cadence groups (`system`, `apps`, `fast`):
 
 | Pin | Group | Type | Source / Tracking | `follows` | `unpack` | Consumed by |
 |---|---|---|---|---|---|---|
@@ -48,9 +48,8 @@ All 14 pins declared in `nixos/.tack/pins.toml` (11 flake inputs and 3 `fixed` u
 | `voxtype` | `apps` | `flake` | `github:peteonrails/voxtype`, `tag = "v{version}"` | `nixpkgs = "nixpkgs"` | — | `modules/apps.nix` (`packages.<system>.onnx`) |
 | `luciole` | `apps` | `flake` | `github:noctalia-dev/luciole/cachix` (branch) | — | — | `modules/apps.nix` (`nixosModules.default`) |
 | `tack` | `apps` | `flake` | `github:manic-systems/tack`, `tag = "v{version}"` | `nixpkgs = "nixpkgs-unstable"` | — | `modules/cli.nix` (`programs.tack.package`) |
-| `nixpkgs-unstable` | `fast` | `flake` | `github:NixOS/nixpkgs/nixos-unstable` (branch) | — | — | `modules/tools.nix` (`packages.tools`) and `tack` pin |
+| `nixpkgs-unstable` | `fast` | `flake` | `github:NixOS/nixpkgs/nixos-unstable` (branch) | — | — | `modules/tools.nix` (`packages.tools`), `modules/apps.nix` (`antigravity-hub`), and `tack` pin |
 | `helium` | `fast` | `fixed` | GitHub release tarball (`imputnet/helium-linux`), `tag = "helium-{version}-x86_64_linux.tar.xz"`, `tags_from` GitHub `releases/latest` API | — | `tarball` | `modules/pkgs/helium.nix` |
-| `claude-desktop` | `fast` | `fixed` | Anthropic apt pool `.deb`, `tag = "claude-desktop_{version}_amd64.deb"`, `tags_from` apt `Packages` index | — | `file` | `modules/pkgs/claude-desktop.nix` |
 | `grok-bot` | `fast` | `fixed` | Cursor download `.deb`, `tag = "stable/{commit}/linux/x64/grok-bot_{version}_amd64.deb"`, `tags_from` Cursor download API | — | `file` | `modules/pkgs/grok-bot.nix` |
 
 For `fixed` pins, `inputs.<name>` evaluates to the fetched store path and `inputs._meta.<name>.version` holds the version matched by `tag`. Grouped pins flatten to top-level `inputs.<name>` and record their group in `inputs._meta.<name>.group`.
@@ -72,7 +71,7 @@ Each file publishes a deferred NixOS module under `flake.modules.nixos.<name>`:
 | File | Module name | Key options and packages |
 |---|---|---|
 | `modules/agentbox.nix` | `agentbox` | `boot.enableContainers`; NAT on `ve-*`; `systemd-networkd` ignores `ve-*` (`05-agentbox-veth`); nftables tables `agentbox` (blocks container traffic to host, peers, and RFC 1918/CGNAT/link-local) and `nixbld` (blocks `nixbld` download builds from host/LAN except `127.0.0.53:53`); `container@` caps (`MemoryMax = "12G"`, `TasksMax = 4096`, `CPUQuota = "600%"`); `devenv.cachix.org` substituter. |
-| `modules/apps.nix` | `apps` | Imports `inputs.luciole.nixosModules.default` with `programs.luciole.enable`, `xdg.mime.defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop"`, and `noctalia.cachix.org` substituter; GUI `environment.systemPackages`: `ghostty`, `kitty`, `alacritty`, `firefox`, `brave`, `google-chrome`, `packages.helium`, `packages.claude-desktop`, `packages.grok-bot`, `evince`, `ristretto`, `vlc`, `pavucontrol`, `easyeffects`, `udiskie`, `inputs.voxtype.packages.<system>.onnx`, `insync`, `obsidian`, `bitwarden-desktop`. |
+| `modules/apps.nix` | `apps` | Imports `inputs.luciole.nixosModules.default` with `programs.luciole.enable`, `xdg.mime.defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop"`, and `noctalia.cachix.org` substituter; GUI `environment.systemPackages`: `ghostty`, `kitty`, `alacritty`, `firefox`, `brave`, `google-chrome`, `packages.helium`, `pkgsUnstable.antigravity-hub` (from `inputs.nixpkgs-unstable` with `allowUnfree = true`), `packages.grok-bot`, `evince`, `ristretto`, `vlc`, `pavucontrol`, `easyeffects`, `udiskie`, `inputs.voxtype.packages.<system>.onnx`, `insync`, `obsidian`, `bitwarden-desktop`. |
 | `modules/audio.nix` | `audio` | `security.rtkit.enable`; `services.pipewire` (ALSA, PulseAudio, JACK) with `module.x11.bell = false` to avoid PipeWire segfaults on XWayland exit. |
 | `modules/boot.nix` | `boot` | `boot.loader.limine` (`maxGenerations = 10`, default 5s timeout); `boot.loader.efi.canTouchEfiVariables`; `boot.initrd.systemd.enable`; blacklists `pcspkr` and `snd_pcsp`; `hardware.enableRedistributableFirmware`. |
 | `modules/cli.nix` | `cli` | `services.envfs.enable`; `programs.nix-ld.enable`; `programs.tack` (using `inputs.tack`); CLI system packages (`git`, `vim`, `gcc`, diagnostics, networking/storage tools, `restic`, `rclone`, `wireguard-tools`, `inputs.vortix`, `impala`, `yubikey-manager`, `jq`, `bubblewrap`, `socat`, `syncthing`, etc.). |
@@ -102,11 +101,10 @@ All three files contribute to `flake.modules.nixos.x1`:
 
 ### Local Packages (`modules/pkgs/`)
 
-Each file defines `perSystem.packages.<name>` via `pkgs.callPackage`. None of the four derivations declare `meta.license`.
+Each file defines `perSystem.packages.<name>` via `pkgs.callPackage`. None of the three derivations declare `meta.license`.
 
 | File | Package | Version source | Packaging method | Installed by |
 |---|---|---|---|---|
-| `claude-desktop.nix` | `claude-desktop` | Tack `fixed` pin (`inputs.claude-desktop`, `inputs._meta.claude-desktop.version`) | Extracts `.deb` via `dpkg-deb --fsys-tarfile \| tar` without setuid bits; wraps in `buildFHSEnv` with `qemu_kvm`, `virtiofsd`, and Debian-named `OVMF` links. | `modules/apps.nix` |
 | `crib.nix` | `crib` | Hardcoded `version = "0.10.0"` + `fetchurl` `hash` (discontinued upstream; not a tack pin) | `stdenvNoCC.mkDerivation` installing `crib` to `$out/bin/crib`. | `modules/tools.nix` |
 | `grok-bot.nix` | `grok-bot` | Tack `fixed` pin (`inputs.grok-bot`, `inputs._meta.grok-bot.version`) | Unpacks `.deb` with `dpkg-deb -x`; wraps in `buildFHSEnv`. | `modules/apps.nix` |
 | `helium.nix` | `helium` | Tack `fixed` pin (`inputs.helium`, `inputs._meta.helium.version`, `unpack = "tarball"`) | Copies unpacked tarball; wraps `helium-wrapper` in `buildFHSEnv` as `helium-browser`. | `modules/apps.nix` |

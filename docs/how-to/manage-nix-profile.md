@@ -37,7 +37,7 @@
      nix profile add github:NixOS/nixpkgs/nixos-unstable#<pkg>
      ```
 
-   - **From this repository's local flake** (e.g., `helium`, `claude-desktop`, `grok-bot`, `crib`, `tools`):
+   - **From this repository's local flake** (e.g., `helium`, `grok-bot`, `crib`, `tools`):
 
      ```sh
      nix profile add ~/homelab/nixos#<pkg>
