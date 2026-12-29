@@ -41,7 +41,7 @@ system evaluate, but nothing has been built or run from `main` yet; see [Before 
 
 | Input              | Branch          | What uses it                                                                               |
 | ------------------ | --------------- | ------------------------------------------------------------------------------------------ |
-| `nixpkgs`          | nixos-26.05     | the whole x1 system: `pkgs` in every module under `../modules`, every `with pkgs; [ ... ]` entry |
+| `nixpkgs`          | nixos-26.11     | the whole x1 system: `pkgs` in every module under `../modules`, every `with pkgs; [ ... ]` entry |
 | `nixpkgs-unstable` | nixos-unstable  | `pkgsUnstable` in `../modules/tools.nix` (`tools` package) and `../modules/apps.nix` (`antigravity-hub`) |
 
 So the file says where a package comes from:
@@ -61,7 +61,7 @@ So the file says where a package comes from:
       in
       {
         environment.systemPackages = [
-          pkgs.git            # nixos-26.05
+          pkgs.git            # nixos-26.11
           unstable.opentofu   # nixos-unstable
         ];
       };
@@ -84,7 +84,7 @@ nix eval --json ~/homelab/nixos#packages.x86_64-linux.tools \
 ```
 
 `tools.nix` mirrors the `[tools]` of `dot_config/mise/config.toml.tmpl` in my dotfiles, plus mise itself and devenv, except jq,
-which comes from the stable list (a box gets it from nixos-26.05 in its own flake). chezmoi and mise from Nix don't
+which comes from the stable list (a box gets it from nixos-26.11 in its own flake). chezmoi and mise from Nix don't
 update themselves (`chezmoi upgrade`, `mise self-update`): they move with the flake like every other tool. crib is
 not in nixpkgs, so [`../modules/pkgs/crib.nix`](../modules/pkgs/crib.nix) installs its release binary on x1 only; containers skip
 it, as the mise config does. When I add a tool to one list, I add it to the other. crib's version is pinned in `crib.nix`:

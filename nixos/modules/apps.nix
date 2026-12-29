@@ -8,6 +8,25 @@
         inherit (pkgs.stdenv.hostPlatform) system;
         config.allowUnfree = true;
       };
+      # nixpkgs 26.11's cargo-setup-hook sets RUSTONIG_SYSTEM_LIBONIG=1, but upstream voxtype's
+      # nix/packages.nix (v1.4.5) omits oniguruma from voxtype-onnx's buildInputs, breaking onig_sys.
+      # Drop this override once upstream voxtype adds oniguruma to onnxUnwrapped.
+      voxtypeOnnx =
+        (inputs.voxtype.overlays.default (
+          pkgs
+          // {
+            rustPlatform = pkgs.rustPlatform // {
+              buildRustPackage =
+                args:
+                pkgs.rustPlatform.buildRustPackage (
+                  if (args.pname or "") == "voxtype-onnx" then
+                    args // { buildInputs = (args.buildInputs or [ ]) ++ [ pkgs.oniguruma ]; }
+                  else
+                    args
+                );
+            };
+          }
+        ) pkgs).voxtypePackages.onnx;
     in
     {
       imports = [ inputs.luciole.nixosModules.default ];
@@ -41,7 +60,7 @@
         pavucontrol
         easyeffects
         udiskie
-        inputs.voxtype.packages.${pkgs.stdenv.hostPlatform.system}.onnx
+        voxtypeOnnx
         insync
         obsidian
         bitwarden-desktop

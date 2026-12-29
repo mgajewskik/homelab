@@ -10,7 +10,7 @@ Global developer and agent CLI tools on `x1` come from **Nix**, not from global 
 
 - **`nixos/modules/tools.nix` (`nixpkgs-unstable` + `inputs.devenv`)** builds a single `buildEnv` package (`packages.tools`, with `allowUnfree = true`) containing fast-moving CLI tools such as `neovim`, `ripgrep`, `fd`, `fzf`, `starship`, `tmux`, `uv`, `ty`, `go`, `python3`, `nodejs`, `gh`, `awscli2`, `kubectl`, `k9s`, `herdr`, `claude-code`, `antigravity-cli`, `pi-coding-agent`, `agent-browser`, `rtk`, `mise`, and `chezmoi`, plus `devenv` pinned directly from `github:cachix/devenv` (without `nixpkgs` `follows`, so it hits `devenv.cachix.org` instead of rebuilding its bundled Nix against `nixpkgs-unstable`).
 - **`nixos/modules/pkgs/crib.nix`** packages `crib` (`v0.10.0`, discontinued upstream) from its release tarball; `tools.nix`'s NixOS module installs both `packages.tools` and `packages.crib` into `environment.systemPackages` on `x1`.
-- **Stable vs unstable split.** The rest of `x1` runs on `nixpkgs` (`nixos-26.05`) for OS stability, while `tools.nix` pulls from `nixpkgs-unstable` so rapidly moving CLIs and coding agents do not fall months behind. A tool is never listed in both branches, because NixOS merges `systemPackages` by ignoring collisions silently (which is why `neovim` moved from the stable list into `tools.nix`, while `jq` stays on stable).
+- **Stable vs unstable split.** The rest of `x1` runs on `nixpkgs` (`nixos-26.11`) for OS stability, while `tools.nix` pulls from `nixpkgs-unstable` so rapidly moving CLIs and coding agents do not fall months behind. A tool is never listed in both branches, because NixOS merges `systemPackages` by ignoring collisions silently (which is why `neovim` moved from the stable list into `tools.nix`, while `jq` stays on stable).
 - **Packaging workarounds live in one place.** For example, `modules/tools.nix` wraps `agent-browser` to unset `LD_LIBRARY_PATH` so `claude-code`'s `alsa-lib` library path does not cause `agent-browser`'s bundled Chrome to fail with a `glibc` version error. Handling that once in Nix fixes both `x1` and every agent container that consumes `packages.tools`.
 
 ### Why `mise` stays installed (without global `[tools]`)
@@ -98,7 +98,7 @@ For NixOS hosts, `nixos/modules/agentbox.nix` and the template in `nixos/devenv/
 ```text
   Host (x1)                                  Agent container (systemd-nspawn)
   ----------------------------------------   ----------------------------------------
-  /nix/store (read-only shared)  ----------> same packages.tools & nixos-26.05 paths
+  /nix/store (read-only shared)  ----------> same packages.tools & nixos-26.11 paths
   project dir (idmapped mount)   <---------> project files & Claude sessions as uid 1000
   .box.env / .aws/ (host-written) ---------> explicit env vars & short-lived AWS role creds
   ve-* veth + nftables (NAT only) <--------> internet access; host, LAN & peers blocked

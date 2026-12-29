@@ -79,7 +79,7 @@ url = "github:NixOS/nixos-hardware"
 nixpkgs = "nixpkgs"
 
 [inputs.system.nixpkgs]
-url = "github:NixOS/nixpkgs/nixos-26.05"
+url = "github:NixOS/nixpkgs/nixos-26.11"
 
 # Omit nixpkgs follows: overriding devenv's nixpkgs misses devenv.cachix.org
 # and builds its bundled Nix against an untested libgit2/nixpkgs revision.

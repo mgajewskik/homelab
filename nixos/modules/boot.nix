@@ -5,7 +5,6 @@
       maxGenerations = 10;
     };
     boot.loader.efi.canTouchEfiVariables = true;
-    boot.initrd.systemd.enable = true;
     boot.blacklistedKernelModules = [
       "pcspkr"
       "snd_pcsp"

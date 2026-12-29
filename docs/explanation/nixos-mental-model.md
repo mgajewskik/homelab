@@ -42,7 +42,7 @@ NixOS, step 2: a generation is one store path
   /nix/store/
     a1b2...-ripgrep-15.1.0/
     c3d4...-pcre2-10.44/
-    9z8y...-nixos-system-x1-26.05.../   <- one complete generation
+    9z8y...-nixos-system-x1-26.11.../   <- one complete generation
         kernel  initrd  etc/  sw/bin/rg -> a1b2...  systemd/  activate
 ```
 
